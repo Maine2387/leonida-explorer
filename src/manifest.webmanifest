@@ -1,0 +1,49 @@
+{
+  "id": "/",
+  "name": "Leonida Explorer",
+  "short_name": "Leonida",
+  "description": "Unofficial fan-created gameplay map and companion",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a1d37",
+  "theme_color": "#0a1d37",
+  "icons": [
+    {
+      "src": "/leonida-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/leonida-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/leonida-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Companion",
+      "url": "/?hub=home"
+    },
+    {
+      "name": "Ask Leonida",
+      "url": "/?hub=ask"
+    },
+    {
+      "name": "Story checklist",
+      "url": "/?hub=story"
+    },
+    {
+      "name": "My garage",
+      "url": "/?hub=cars"
+    }
+  ]
+}

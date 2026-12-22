@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1d37"><title>Leonida Explorer 5.9 | 3D field atlas</title>
+<meta name="description" content="Explore the game world of Leonida. Find loot, safes and codes, rare cars, unique weapons, Easter eggs and collectibles, and track your discoveries.">
+<link rel="stylesheet" href="/vendor/leaflet.css" crossorigin="anonymous">
+<style>
+:root{color-scheme:dark;--bg:#101923;--panel:#15212e;--panel2:#1b2a39;--line:#2c3d4d;--text:#ecf4f8;--muted:#9bacbc;--accent:#67e2bd;--accent2:#7cb9ff;--gold:#ffd166;--shadow:0 12px 35px #08101c66;--sidebar:340px}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:14px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}body{overflow:hidden}
+button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}a{color:var(--accent2);text-underline-offset:3px}
+button{border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:var(--panel2);color:var(--text);font-weight:600;white-space:nowrap}button:hover{background:#293e50}
+button.active,button.primary{color:#08241e;background:var(--accent);border-color:var(--accent)}button.subtle{background:transparent;color:var(--muted)}
+.app{display:grid;grid-template-columns:var(--sidebar) 1fr;grid-template-rows:65px 1fr;grid-template-areas:'header header' 'sidebar map';height:100dvh;min-height:0;max-width:100vw;overflow:hidden}
+.header{grid-area:header;background:#101923;display:flex;align-items:center;justify-content:space-between;padding:10px 20px;border-bottom:1px solid var(--line);gap:12px;z-index:900;min-width:0}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}.brandmark{width:37px;height:37px;border-radius:11px;background:linear-gradient(135deg,#aaf0c7,#5bb7c7);color:#103131;display:grid;place-items:center;font-size:22px;font-weight:950;transform:rotate(-4deg);flex:none}
+.brandname{font-size:18px;font-weight:800;letter-spacing:-.6px;white-space:nowrap}.brandname span{color:var(--accent)}.tagline{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.65px;margin-top:2px;white-space:nowrap}
+.header-right{display:flex;align-items:center;gap:8px;flex:none}.status{font-size:12px;color:var(--muted);white-space:nowrap}.status strong{color:var(--accent);font-size:15px}.topstats{display:flex;gap:13px;align-items:center}.status-divider{height:25px;width:1px;background:var(--line)}
+.sidebar{grid-area:sidebar;display:flex;flex-direction:column;min-height:0;overflow:hidden;border-right:1px solid var(--line);background:var(--panel);z-index:700}
+.sidebar-head{padding:16px 16px 12px;border-bottom:1px solid var(--line)}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);font-weight:750}
+h1,h2,h3,p{margin:0}h2{font-size:21px;letter-spacing:-.5px}
+.search{display:flex;align-items:center;background:#0d1822;border:1px solid #3a5061;border-radius:10px;margin:12px 0 8px;overflow:hidden}.search:focus-within{border-color:var(--accent)}.search span{color:var(--muted);padding-left:12px;font-size:20px}
+.search input{width:100%;min-width:0;padding:12px 8px;background:none;color:var(--text);border:0;outline:none;font-size:16px}.search button{border:0;background:transparent;padding:8px 12px;color:var(--muted);font-size:18px}
+.hint{color:var(--muted);font-size:11px;line-height:1.5}.progress{margin-top:12px}.progress-head{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.progress-head b{color:var(--text)}
+.bar{height:6px;border-radius:9px;overflow:hidden;background:#2b3b47;margin-top:7px}.bar>div{height:100%;background:var(--accent);width:0;transition:width .3s}
+.presets{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}.presets button{padding:6px 9px;font-size:11px;border-radius:20px}
+.tabs{display:flex;padding:0 10px;border-bottom:1px solid var(--line);gap:8px}.tabs button{background:transparent;border:0;border-radius:0;color:var(--muted);padding:12px 4px;border-bottom:2px solid transparent;flex:1}
+.tabs button.active{background:transparent;color:var(--accent);border-color:var(--accent)}
+.scroll{overflow-y:auto;flex:1;min-height:0;overscroll-behavior:contain}.panel-section{padding:13px 15px}.panel-section+.panel-section{border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.row label{cursor:pointer}.inline-actions{display:flex;gap:8px;align-items:center}.linkbutton{background:none;border:0;color:var(--accent);padding:3px;font-size:11px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:12px}.toggle input,.cat input,.group input{accent-color:var(--accent);width:15px;height:15px;flex:none;margin:0}
+.group{border-bottom:1px solid var(--line)}.group:last-child{border:0}.group-title{padding:10px 15px;display:flex;gap:8px;align-items:center}
+.group-title>button{flex:1;display:flex;align-items:center;text-align:left;gap:9px;border:0;background:transparent;padding:0;white-space:normal}.group-title>button:hover{color:var(--accent)}
+.chev{font-size:12px;color:var(--muted);margin-left:auto}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}.group-name{font-weight:700;font-size:13px}.count{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.group-list{padding:0 14px 9px 39px}.cat{display:flex;gap:9px;align-items:center;font-size:12px;padding:6px 0;cursor:pointer}.cat span:nth-last-child(2){flex:1}.cat .count{margin-left:auto}.cat:hover{color:var(--accent)}
+.cat .new{font-size:9px;font-weight:800;color:#1a1300;background:var(--gold);border-radius:5px;padding:1px 5px;margin-left:4px}
+.sidebar-footer{padding:10px 15px;border-top:1px solid var(--line);font-size:10px;line-height:1.6;color:var(--muted)}.sidebar-footer a,.sidebar-footer button{color:var(--muted)}
+.sidebar-footer button{background:none;border:0;padding:0;font-size:10px;text-decoration:underline;font-weight:400}
+.legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:10px}.legend i{display:inline-block;width:13px;height:13px;border-radius:50%;background:#75d9a0;vertical-align:-2px;margin-right:5px;border:2px solid #fff9}
+.legend i.ex{box-shadow:0 0 0 2px var(--gold)}.legend i.ap{border:2px dashed #fff}
+.map-area{grid-area:map;position:relative;overflow:hidden;background:#0c1925;min-width:0;min-height:0}.map-area #map{position:absolute;inset:0;background:#0b1723}
+.map-actions{position:absolute;top:12px;right:12px;z-index:600;display:flex;gap:7px}.map-actions button{box-shadow:var(--shadow);background:#162634e8;backdrop-filter:blur(8px);font-size:12px}
+.map-summary{position:absolute;z-index:500;top:14px;left:14px;background:#101c29ec;border:1px solid #334859;border-radius:9px;padding:10px 12px;box-shadow:var(--shadow);pointer-events:none;font-size:11px;color:var(--muted)}
+.map-summary strong{display:block;font-size:14px;color:var(--text);margin-bottom:3px}.map-summary .count{color:var(--accent)}
+.map-message{position:absolute;z-index:1000;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(420px,85%);padding:23px;background:#132331f5;border:1px solid #3f576b;border-radius:16px;box-shadow:var(--shadow);text-align:center}
+.map-message h3{font-size:18px;margin-bottom:7px}.map-message p{font-size:13px;line-height:1.6;color:var(--muted)}.map-message button{margin-top:15px}.hidden{display:none!important}
+.detail{position:absolute;z-index:750;bottom:26px;right:16px;max-width:calc(100% - 32px);width:380px;background:#12202ff7;border:1px solid #3b5267;border-radius:15px;box-shadow:var(--shadow);padding:17px;max-height:80%;overflow:auto;backdrop-filter:blur(12px)}
+.detail-top{display:flex;align-items:flex-start;gap:7px;justify-content:space-between;margin-bottom:8px}.detail-top button{padding:4px 9px;background:transparent}
+.detail-cat{font-size:11px;color:var(--accent);text-transform:uppercase;font-weight:750;letter-spacing:1px}
+.pills{display:flex;flex-wrap:wrap;gap:5px}.pill{font-size:10.5px;font-weight:750;border-radius:20px;padding:3px 8px;background:#203243;color:var(--text);border:1px solid var(--line)}
+.pill.fn{background:var(--gold);color:#1a1300;border-color:var(--gold)}.pill.late{color:var(--muted)}
+.detail h3{font-size:21px;line-height:1.2;letter-spacing:-.5px;overflow-wrap:anywhere;margin-top:8px}.detail-area{font-size:12.5px;color:var(--muted);margin:6px 0 12px}
+.codes{display:grid;gap:7px;margin:0 0 12px}.code{display:flex;align-items:center;gap:10px;background:#0b1520;border:1px solid #3a5061;border-radius:11px;padding:9px 9px 9px 13px}
+.code b{font:700 26px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--gold)}.code span{flex:1;font-size:11.5px;color:var(--muted);line-height:1.25}
+.code button{padding:7px 11px;font-size:12px}
+dl{margin:0}dt{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;font-weight:750;color:var(--muted);margin-top:11px}dd{margin:3px 0 0;font-size:13.5px;line-height:1.55}
+.note{font-size:13px;background:#1d3042;padding:12px;border-radius:9px;line-height:1.55;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}.note.empty{color:var(--muted);font-style:italic;background:none;padding:0}
+.flag{font-size:12px;line-height:1.45;border-radius:9px;padding:9px 11px;margin-top:10px}.flag.ok{background:#173a2f;color:#bdf3dc}.flag.one{background:#3a2e17;color:#ffe1a3}.flag.ap{background:#1d3042;color:var(--muted)}.flag.warn{background:#3a1d24;color:#ffc4cf}
+.meta{font-size:11px;color:var(--muted);line-height:1.6;margin-top:12px}.details-buttons{display:flex;gap:7px;margin-top:13px;flex-wrap:wrap}.details-buttons button{font-size:12px;flex:1}
+.detail-links{margin-top:12px;display:flex;gap:11px;flex-wrap:wrap;font-size:11px}
+.result-list{padding:5px 12px 13px}.result{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 9px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;white-space:normal}
+.result:hover{background:#203243}.result-label{min-width:0;flex:1}.result-label b{display:block;font-size:13px;overflow-wrap:anywhere}.result-label small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.result .found-indicator{color:var(--accent);font-size:16px}.result code{flex:none;font:700 14px ui-monospace,Menlo,Consolas,monospace;color:var(--gold);background:#0b1520;border-radius:6px;padding:3px 7px}
+.result-summary{padding:13px 15px 6px;color:var(--muted);font-size:12px;line-height:1.5}.empty-list{padding:17px;color:var(--muted);line-height:1.5;font-size:13px}
+.sub{padding:14px 15px 4px;font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);font-weight:750}
+.map-marker{background:transparent;border:0}
+.pin-inner{border:2px solid #fff9;border-radius:50%;width:17px;height:17px;background:var(--pin);box-shadow:0 1px 6px #000a;display:flex;align-items:center;justify-content:center;color:#05131c;font-weight:900;font-size:10px}
+.pin-inner.ex{width:19px;height:19px;border-color:#fff;box-shadow:0 0 0 2.5px var(--gold),0 1px 7px #000c}.pin-inner.ap{border-style:dashed}
+.pin-inner.found{border:2px solid #fff;color:#fff;background:#354c56;opacity:.8}
+.cluster-inner{min-width:28px;height:28px;padding:0 5px;border-radius:50%;border:2px solid #ffffffaa;background:#203b50f5;color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;box-shadow:0 2px 6px #0008}
+.cluster-inner.large{min-width:34px;height:34px;border:2px solid #6be0c1;background:#185148}.cluster-inner.ex{box-shadow:0 0 0 2px var(--gold),0 2px 6px #0008}
+.leaflet-container{font:inherit}.leaflet-control-attribution{font-size:9px!important;max-width:100%;white-space:normal!important;line-height:1.4;background:#14202be8!important;color:#a6b6c3!important}.leaflet-control-attribution a{color:#b7d2ef!important}
+.leaflet-control-zoom a{background:#182938!important;color:#ecf4f8!important;border-color:#3d5365!important}.leaflet-control-zoom{border:1px solid #3d5365!important;box-shadow:var(--shadow)!important}.leaflet-bar a:hover{background:#294054!important}
+.leaflet-tooltip{color:var(--text);background:#11212ef2;border:1px solid var(--line);box-shadow:var(--shadow);font-size:12px;max-width:270px;white-space:normal}.leaflet-tooltip-top:before{border-top-color:#11212e}
+.mobile-panel{display:none}.mobile-only{display:none}
+.credits-dialog{border:1px solid var(--line);background:#172636;color:var(--text);border-radius:15px;max-width:min(560px,92vw);padding:22px;box-shadow:var(--shadow)}.credits-dialog::backdrop{background:#030811aa}
+.credits-dialog p{font-size:13px;line-height:1.65;margin:12px 0;color:var(--muted)}.credits-dialog h2{margin:5px 0}.credits-dialog .row{align-items:flex-start}
+.toast{position:absolute;z-index:1100;left:50%;bottom:40px;transform:translateX(-50%);background:#d5f8ea;color:#102d24;border-radius:9px;padding:10px 16px;font-size:12px;font-weight:750;box-shadow:var(--shadow);max-width:90%}
+.regionselect{width:100%;margin-top:7px;background:#101c28;border:1px solid #354c61;color:var(--text);border-radius:8px;padding:9px;font-size:16px}
+@media(max-width:780px){:root{--sidebar:300px}.header{padding:9px 12px}.status-divider,.status.categories{display:none}.header-right{gap:5px}.status{font-size:10px}.status strong{font-size:13px}.map-actions{top:9px;right:9px;gap:5px}.map-actions button{padding:7px 9px}.map-summary{top:10px;left:10px;padding:8px}.map-summary strong{font-size:12px}}
+@media(max-width:640px){
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:57px 1fr 0;grid-template-areas:'header' 'map' 'sidebar'}
+ .sidebar{position:absolute;top:57px;left:0;bottom:0;width:100%;max-width:440px;z-index:950;box-shadow:var(--shadow);transform:translateX(-110%);transition:transform .2s}.sidebar.open{transform:translateX(0)}
+ .header{z-index:1000;padding:8px 10px}.brandmark{width:30px;height:30px;font-size:17px}.brandname{font-size:15px}.tagline,#open-credits,.header-right .status{display:none}
+ .mobile-only{display:inline-block}.mobile-panel{display:block;position:absolute;z-index:610;left:10px;bottom:38px;box-shadow:var(--shadow)}
+ .map-summary{top:54px;left:10px}.map-actions{right:9px;top:9px}.map-actions button{padding:6px 8px;font-size:11px}
+ .detail{bottom:22px;right:8px;left:8px;max-width:none;width:auto;max-height:66%;padding:15px;z-index:1001}.detail:not(.hidden)~.mobile-panel{display:none}
+ .sidebar-footer{padding-bottom:max(10px,env(safe-area-inset-bottom))}.header-right button{padding:8px 10px}.leaflet-control-attribution{font-size:8px!important}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+/* Chapter filter */
+.chapter-box{background:rgba(114,183,250,.06);border-bottom:1px solid rgba(114,183,250,.18)}.chapter-box .hint{margin:8px 0 2px;line-height:1.5}.chapter-box .toggle{margin-top:10px}.chapter-box .eyebrow{color:#9ccdf9}.chapter-box .chapter-count{font-size:11px;color:#9ccdf9;font-weight:600;margin-top:8px}.chapter-box select:disabled{opacity:.5}.chapter-box label[for="chapter-scope"]{display:block;margin-top:10px}.chapter-pill{color:#9ccdf9}
+</style>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="/leonida-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/leonida-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/leonida-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/leonida-180.png">
+<meta name="apple-mobile-web-app-title" content="Leonida">
+<link rel="stylesheet" href="/companion.css?v=5.9.0">
+<link rel="stylesheet" href="/city.css?v=5.9.0">
+<link rel="stylesheet" href="/streets.css?v=5.9.0">
+<link rel="stylesheet" href="/field.css?v=5.9.0">
+<link rel="stylesheet" href="/estates.css?v=5.9.0">
+<link rel="stylesheet" href="/studio.css?v=5.9.0">
+<link rel="stylesheet" href="/tracker.css?v=5.9.0">
+<link rel="stylesheet" href="/hub.css?v=5.9.map2">
+<link rel="stylesheet" href="/browse.css?v=5.9.map2">
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="brand" aria-label="Leonida Explorer">
+      <img class="atlas-emblem" src="/leonida-96.png" width="44" height="44" alt="">
+      <div class="atlas-word">LEONIDA<span>EXPLORER</span></div>
+    </div>
+    <div class="atlas-search">
+      <div role="search" class="search">
+        <span data-glyph="search"></span>
+        <input id="search" type="search" aria-label="Search all locations" placeholder="Search Leonida" autocomplete="off" autocapitalize="none" spellcheck="false" aria-controls="results-panel" aria-keyshortcuts="/">
+        <kbd aria-hidden="true">/</kbd>
+        <button id="clear-search" type="button" aria-label="Clear search" data-glyph="close" hidden></button>
+      </div>
+      <button class="atlas-trigger" type="button" id="filters-open" aria-controls="sidebar" aria-expanded="false" data-glyph="filters">Filters<span id="filter-count" hidden></span></button>
+    </div>
+    <div class="atlas-tools">
+      <button class="atlas-trigger" type="button" id="mode-toggle" data-glyph="layers" aria-label="Map modes" aria-controls="mode-panel" aria-expanded="false"><span id="mode-label">2D map</span><span data-glyph="down"></span></button>
+      <button class="atlas-trigger" type="button" id="more-toggle" data-glyph="more" aria-controls="more-panel" aria-expanded="false">More</button>
+    </div>
+  </header>
+
+  <section class="atlas-menu" id="mode-panel" aria-label="Map modes" hidden>
+    <h2>Map modes</h2>
+    <div class="map-actions">
+      <button type="button" id="flat-mode" aria-pressed="true" data-glyph="map">2D map</button>
+      <button type="button" id="estateOpen" data-glyph="inside">Interiors 3D</button>
+    </div>
+    <div id="map-style">
+      <div class="atlas-mini">Map style</div>
+      <div class="atlas-switch">
+        <button type="button" data-theme="day" data-glyph="day" aria-pressed="false">Day</button>
+        <button type="button" data-theme="night" data-glyph="night" aria-pressed="true">Night</button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="map-names" checked>Region names</label>
+    </div>
+  </section>
+
+  <section class="atlas-menu" id="more-panel" aria-label="More tools" hidden>
+    <h2>More</h2>
+    <div class="atlas-menu-grid">
+      <button id="nav33" type="button" data-glyph="route">Directions</button>
+      <button data-hub="trip" data-glyph="trip">Trip planner</button>
+      <button data-hub="play" data-glyph="play">Play Mode</button>
+      <button data-hub="spot" data-glyph="spot">Find my spot</button>
+    </div>
+    <div class="atlas-mini">Guides &amp; progress</div>
+    <div class="atlas-menu-grid">
+      <button id="hubLaunch" type="button" data-glyph="grid">Companion</button>
+      <button data-hub="ask" data-glyph="ask">Ask Leonida</button>
+      <button type="button" data-panel="codes" data-glyph="codes">Codes</button>
+      <button type="button" data-panel="intel" data-glyph="book">Intel &amp; sync</button>
+      <button id="completionOpen" type="button" data-glyph="chart">Progress</button>
+      <button type="button" data-panel="found" data-glyph="check">Discoveries</button>
+    </div>
+    <div class="progress"><div class="progress-head"><span>Discovered</span><b id="progress-text">0 / ...</b></div><div class="bar"><div id="progress-bar"></div></div></div>
+    <div class="atlas-menu-grid">
+      <button type="button" data-hub="offline" data-glyph="download">Offline maps</button>
+      <button id="open-credits" type="button" data-glyph="info">Sources</button>
+    </div>
+    <div class="atlas-credit">Unofficial GTA VI atlas · 5.9<br><span id="total-header">...</span> locations · <span id="codes-header">...</span> codes<br><span id="dataset-date">Loading</span></div>
+  </section>
+
+  <aside class="sidebar" id="sidebar" aria-label="Map search and filters" hidden>
+    <div class="drawer-title">
+      <h2 id="drawer-title">Filters</h2>
+      <button id="drawer-close" type="button" data-glyph="close" aria-label="Close panel"></button>
+    </div>
+    <div id="filter-panel" class="scroll">
+      <div class="atlas-choices">
+        <div class="row"><b id="selection-count">No categories selected</b><div class="inline-actions"><button type="button" id="select-all">Show all</button><button type="button" id="select-none" title="Clear selected categories">Clear</button></div></div>
+        <div class="presets" id="presets">
+          <button data-preset="vehicles">Vehicles</button>
+          <button data-preset="safes">Safes</button>
+          <button data-preset="saved" id="fav-preset">Saved</button>
+          <button data-preset="videos" id="video-preset">Videos</button>
+        </div>
+      </div>
+      <details class="atlas-refine" id="refine">
+        <summary><span data-glyph="tune"></span>Area, chapter &amp; progress<span id="refine-count"></span></summary>
+        <div class="panel-section">
+          <label for="region-select" class="eyebrow">Area</label>
+          <select id="region-select" class="regionselect"><option value="">All Leonida</option></select>
+          <label class="toggle"><input type="checkbox" id="hide-found">Hide discovered</label>
+          <label class="toggle"><input type="checkbox" id="only-notes">Only pins with field notes</label>
+        </div>
+      <div class="panel-section chapter-box" id="chapter-controls"><label class="eyebrow" for="chapter-select">Story chapter</label><select id="chapter-select" class="regionselect"><option value="all">All chapters / full map</option><option value="1">Chapter 1 · Leonida Keys</option><option value="2">Chapter 2 · Port Gellhorn</option><option value="3">Chapter 3 · Vice City</option><option value="4">Chapter 4</option><option value="5">Chapter 5</option><option value="6">Post-story</option><option value="unknown">Chapter not documented</option></select><label class="eyebrow" for="chapter-scope">Show locations</label><select id="chapter-scope" class="regionselect"><option value="through">Introduced through selected chapter</option><option value="exact">Associated with this chapter only</option></select><label class="toggle"><input id="include-unknown" type="checkbox">Include locations with unknown chapter</label><div id="chapter-count" class="chapter-count" aria-live="polite">Loading chapter tags...</div><p class="hint" id="chapter-hint">Chapter associations come from field notes and guide reports. Specific missions and other conditions may still apply.</p></div>
+        <button type="button" id="reset-limits" class="linkbutton">Reset area, chapter &amp; progress filters</button>
+      </details>
+      <div id="groups"><div class="empty-list">Loading map categories...</div></div>
+    </div>
+    <div class="drawer-foot" id="filter-foot">
+      <button type="button" id="list-places" data-glyph="list">View list</button>
+      <button type="button" class="primary" id="map-apply">View map</button>
+    </div>
+    <div class="scroll hidden" id="results-panel" aria-live="polite"><div class="result-summary" id="result-summary">Map locations</div><div class="result-list" id="result-list"></div><div class="panel-section hidden" id="load-more-wrap"><button id="load-more" type="button" style="width:100%">Show more</button></div></div>
+    <div class="scroll hidden" id="codes-panel"><div class="result-summary" id="codes-summary"></div><div class="result-list" id="codes-list"></div></div>
+    <div class="scroll hidden" id="found-panel"><div class="panel-section"><div class="row"><strong>Your discoveries</strong><button id="export-progress" class="linkbutton">Export</button></div><p class="hint" style="margin-top:6px">Saved on this browser. Export to move it to your phone.</p><div class="inline-actions" style="margin-top:9px"><button id="import-progress" type="button" style="font-size:11px">Import</button><button id="clear-progress" type="button" style="font-size:11px">Reset</button><input id="import-file" type="file" accept="application/json,.json" class="hidden"></div></div><div id="found-list" class="result-list"></div></div>
+    <div class="scroll hidden" id="intel-panel" aria-label="Gameplay companion"></div>
+  </aside>
+  <main class="map-area" aria-label="Interactive Leonida game map">
+    <div id="map"></div>
+    <div class="map-summary">
+      <button id="selection-summary" type="button" data-glyph="pin"><span id="map-label">No pins selected</span><span id="view-count" aria-live="polite"></span></button>
+      <button type="button" id="pin-action">Show all</button>
+    </div>
+    <div class="atlas-compass" aria-hidden="true"><span>N</span><svg viewBox="0 0 28 32"><path d="M14 1 25 29 14 23 3 29Z" fill="#f0fbff"/><path d="M14 1 25 29 14 23Z" fill="#64deb9"/></svg></div>
+    <div class="atlas-scale" aria-hidden="true"></div>
+    <button id="reset-map" type="button" data-glyph="fit" aria-label="Full map" title="Full map"></button>
+    <div class="map-message" id="map-message" role="status"><h3 id="message-title">Loading Leonida</h3><p id="message-text">Loading the map and locations.</p><button id="retry" class="hidden" type="button">Retry</button></div>
+    <section id="detail" class="detail hidden" aria-label="Selected location details"></section>
+    <div id="toast" class="toast hidden" role="status"></div>
+  </main>
+</div>
+<dialog id="credits" class="credits-dialog"><div class="row"><div><div class="eyebrow">About this atlas</div><h2>Sources and accuracy</h2></div><button id="close-credits" type="button">Close</button></div>
+<p><b>Map imagery:</b> <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map by fbritoferreira and contributors</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+<p><b>Version 5.9</b> adds Play Mode, screenshot matching, door-to-door guides, money routes, shareable trips and offline trip downloads. Open Companion to find these tools. Approved edits show the evidence reviewed by the map owner. The skyline is a Blender illustration. Chapter timing and story counts come from community guides. <a target="_blank" rel="noopener" href="https://www.pushsquare.com/guides/gta-6-chapters-and-story-missions">Story list and spoilers</a></p>
+<p><b>Collection tracker.</b> Open Progress to review map discoveries by set and neighborhood, find time-sensitive activities and plan your next route. Percentages count mapped locations, including alternate copies. Official game progress may differ. The trip planner starts timing at the first stop. Plan by time also includes the approach from the map center. Both estimates depend on the selected pace and search time. Each chapter warning links to a community guide.</p>
+<p><b>Street view</b> includes a street tour of Vice City. Choose Street, then a destination. Drag to look, hold the arrow pad or use WASD to move. Shift moves faster. Press V or select Aerial to rise above the street. Ground returns to your last position. Use the light button to switch between day, sunset and night. Copy link shares this stop, light and camera mode.</p>
+<p><b>Interiors</b> Choose Interiors 3D, select a property, then Explore 3D. Drag to orbit, or choose Walk and use the arrow pad or WASD. Select a door or staircase to change rooms. Layouts, connections, exterior sketches and furniture are illustrative. A guide describes reported finds, not a complete building survey. Saved game codes and My take stay in this browser. Reference images load from the credited site only when requested. See each guide for its location evidence. Routes are estimated from the visible roads in Open GTA 6 Map by fbritoferreira and contributors (CC BY 4.0). Guide links use public video chapters and credit each creator on the pin. Layouts and street scenes are illustrations.</p>
+<p><b>Location data:</b> <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help map data</a>, including <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap by jeanropke</a> and <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB.ORG landmarks</a> (CC BY 4.0). Fallback: Open GTA 6 Map locations (CC BY 4.0).</p>
+<p><b>Field notes</b> (gold-ringed pins, directions, code clues, loot and unique weapons) were compiled on 3 Dec 2026 from community guides: <a href="https://meowdb.com/gta6/safe-codes" target="_blank" rel="noopener">MeowDB</a>, <a href="https://nerdsnack.com/?p=14735" target="_blank" rel="noopener">NerdSnack</a>, <a href="https://allthings.how/?p=366104" target="_blank" rel="noopener">AllThings.How</a>, <a href="https://gamertagmythras.com/blog/gta-6/gta-6-easter-eggs-secrets" target="_blank" rel="noopener">Gamertag Mythras</a>, <a href="https://www.redbull.com/ca-en/gta-6-easter-eggs" target="_blank" rel="noopener">Red Bull</a>, <a href="https://itemlevel.net/?p=274479" target="_blank" rel="noopener">itemlevel</a>, <a href="https://www.keengamer.com/articles/guides/gta-6-best-early-game-unique-weapon-locations/" target="_blank" rel="noopener">KeenGamer</a>, <a href="https://prodigygamers.com/?p=38017" target="_blank" rel="noopener">ProdigyGamers</a>, <a href="https://beebom.com/gta-6-doms-charger-location/" target="_blank" rel="noopener">Beebom</a> and <a href="https://alcasthq.com/gta-6-teddy-bear-factory/" target="_blank" rel="noopener">AlcastHQ</a>. Each note says whether two or more guides agree or it is a single report. Dashed pins mark the area only.</p>
+<p>Coordinates come from community sources and may be approximate, duplicated, story-gated or changed by patches. Store, pawn and bank safe codes can change per save. The game and its names belong to Rockstar Games and Take-Two Interactive; this site is an unofficial fan tool.</p>
+<p><b>Street view</b> uses original Blender models. Community coordinates anchor the stores and items. Facades, room layouts, streets, landscaping and elevations are estimates. Street views cover selected blocks and road sections. Tap the Marbelle or Bayside entrance to open its room guide. Street names and unit numbers follow community guides. Building footprints and ramps are approximate. <a href="https://leonidatrails.com/marbelle-hotel" target="_blank" rel="noopener">NW 8th Street</a> · <a href="https://gtaafterdark.com/guides/cafe-takeout-016/" target="_blank" rel="noopener">Pizza Pete</a> · <a href="https://openleonida.com/wiki/places/bayside-safehouse/" target="_blank" rel="noopener">Bayside 201</a> · <a href="https://vice.city/places/blanc-and-giroux/" target="_blank" rel="noopener">NE 19th Street</a> · <a href="https://gta6hub.fr/wiki/carte-et-lieux/batiments-et-transports/loisirs/kingpin-bowling-r3362/" target="_blank" rel="noopener">Kingpin area</a>.</p>
+<p><b>Walkthroughs</b> open on the creator’s page. Video matches use titles, descriptions and published chapter markers checked on December 15, 2026. Search links open search results. Channels can change or remove their videos.</p>
+<p><b>Privacy</b> Local by default. Opting into Sync uploads an encrypted copy of discoveries, room checks, favorites and video links. Pairing codes stay on the paired devices. Keep yours private. The site owner can review video suggestions you submit separately. An Intel backup includes local progress but excludes the pairing code. Opening a video or search takes you to the selected service.</p></dialog>
+<script src="/slots.js?v=5.9.0"></script>
+<script src="/engine.js?v=5.9.0"></script>
+<script src="/story.js?v=5.9.0"></script>
+<script src="/collect.js?v=5.9.0"></script>
+<script src="/guides.js?v=5.9.0"></script>
+<script src="/floors.js?v=5.9.0"></script>
+<script src="/interiors.js?v=5.9.0"></script>
+<script src="/properties.js?v=5.9.0"></script>
+<script src="/films.js?v=5.9.map1"></script>
+<script src="/vendor/leaflet.js" crossorigin="anonymous"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const DATA='https://gta6help.com/map/data/places.json';
+const OPEN='https://fbritoferreira.github.io/gta6';
+const MAP_BOUNDS=[[-1024,0],[0,1024]];
+const LEONIDA_BOUNDS=[[-(16384+8200)/32,(-10400+16384)/32],[-(16384-10400)/32,(3200+16384)/32]];
+const STORAGE='leonida-explorer-found-v1';
+const CHAPTER_STORAGE='leonida-explorer-chapter-v1';
+function chapterInfo(p){
+ if(p.id==='game:meditations-8a9b136c')return {chapter:2,end:2,url:p.mapUrl,reason:p.note};
+ if(p.id==='game:meditations-6f218cd0')return {chapter:1,end:1,url:'https://gta6fg.com/dont-miss/',reason:'Check the balcony after Down to Earth.'};
+ const rule=window.LXCollections?.info(p);if(rule&&!rule.series)return rule;
+ if(p.estateChapter)return p.estateChapter;
+ const e=p.ex||{}, norm=s=>String(s??'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+ const info=(chapter,reason,url,end=null)=>({chapter,reason,url,end});
+ const missions='https://www.pushsquare.com/guides/gta-6-chapters-and-story-missions';
+ const money='https://visitaleonida.com/en/gta-6/guide/money/';
+ const cars='https://everyeasteregg.com/guides/car-locations';
+ const eggs='https://www.vietrpg.com/en/posts/gta-6-easter-eggs-locations';
+ const refs='https://gta6help.com/map/data/';
+ const specific={
+ brooks:[2,'Port Gellhorn hideout chain.',money],cascara:[2,'Port Gellhorn hideout chain.',money],kingpin:[2,'Port Gellhorn hideout chain.',money],
+ moses:[2,'After the Moses mission.',missions],vamos:[2,'Moses vehicle delivery; individual requests unlock in sequence.',missions],
+ ufo:[2,'Reported after Chapter 2 unlock; night-time conditions apply.',eggs],
+ skunkape:[1,'Reported from Chapter 1; encounter conditions apply.',eggs],
+ vanessa:[3,'Chapter 3 apartment puzzle. Reported time-limited.',cars,3],
+ infernus:[3,'Randy and Key Cloner progression.',cars],dalton:[3,'Randy chain begins in Chapter 3; this request requires further progress.',cars],
+ donnie:[1,'Don Gone mission pickup; missable.',missions,1],
+ labfees:[1,'Lab Fees story mission.',missions,1],delights:[2,'Afternoon Delight story mission.',missions,2],
+ kitty:[3,'Kitty Litter Labs story progression.',missions],
+ jason:[1,'Chapter 1 personal stash. The separate Rainy Day Fund box is reported after Chapter 1.','https://gtadojo.com/guides/where-is-jasons-stash']
+ };
+ if(Object.prototype.hasOwnProperty.call(specific,e.id))return info(...specific[e.id]);
+ const raw=[e.wh,e.a,e.w,e.t,p.note].filter(Boolean).join(' ');
+ const all=[...new Set([...raw.matchAll(/\bchapter\s*(\d+)\b/gi)].map(m=>Number(m[1])))];
+ if(all.length===1&&all[0]>=1&&all[0]<=5){const n=all[0],end=new RegExp('\\bchapter\\s*'+n+'\\s+only\\b','i').test(raw)?n:null;return info(n,'Chapter association in existing field notes or community source. Check mission and access requirements.',p.pageUrl||p.mapUrl||refs,end);}
+ if(all.length===0&&/\b(?:post[- ]story only|post[- ]game only|only after (?:the )?(?:main )?story|after completing the (?:main )?story)\b/i.test(raw))return info(6,'Source indicates post-story access.',p.pageUrl||p.mapUrl||refs);
+ if(all.length)return null;
+ const cat=norm(p.category),name=norm(p.name);
+ if(cat==='contact cars'){
+ if(/\bmoses\b|declasse vamos|canis crawler|yosemite 1500|annis hellion|western nightblade|karin futo|bf bandito|emperor sultan/.test(name))return info(2,'Moses delivery chain starts in Chapter 2; individual requests unlock in sequence.',missions);
+ if(/\brandy\b|wish list|zorrusso|vitello|infernus|windsor drop|toros|tempesta|paragon|jugular|jubilee|itali rsx|pfister growler|gauntlet hellfire|piccia furia|dubsta|banshee|baller st d|mamba gt|coquette d10|thrax|cypher/.test(name))return info(3,'Randy vehicle chain starts in Chapter 3; individual requests require further progress.',cars);
+ }
+ if(cat==='contacts'||cat==='fences'){
+ if(/\bbrian\b|\bdonnie\b|\bkenton\b/.test(name))return info(1,'Buyer introduced in Chapter 1; check availability at your current mission.',money);
+ if(/\bdunk\b|\bmoses\b/.test(name))return info(2,'Contact introduced in Chapter 2.',money);
+ if(/\btyrone\b|\byasmani\b|\brandy\b/.test(name))return info(3,'Contact introduced in Chapter 3.',missions);
+ }
+ return rule||null;
+}
+function chapterPass(info,mode,scope,unknown){
+ if(mode==='all')return true;
+ if(mode==='unknown')return !info;
+ if(!info)return unknown;
+ const target=Number(mode);
+ return scope==='exact'?info.chapter===target:info.chapter<=target&&(info.end==null||info.end>=target);
+}
+function chapterAllowed(p){return LXSlots.allowed(p)&&chapterPass(p.chapterInfo,$('chapter-select').value,$('chapter-scope').value,$('include-unknown').checked);}
+function chapterLabel(p){const c=p.chapterInfo;return c?(c.chapter===6?'Post-story':'Chapter '+c.chapter)+(c.end===c.chapter?' · time-limited':c.trigger?' · check trigger':c.series?' · series starts':''):'Chapter not documented';}
+function chapterHeading(){const m=$('chapter-select').value;return m==='all'?'':m==='unknown'?' · Unknown chapter':m==='6'?' · Post-story':' · Ch. '+m;}
+function updateChapterControls(){const mode=$('chapter-select').value,active=mode!=='all'&&mode!=='unknown';$('chapter-scope').disabled=!active;$('include-unknown').disabled=!active;const known=points.filter(p=>p.chapterInfo).length,matching=points.filter(chapterAllowed).length;$('chapter-count').textContent=hasDataset?format(matching)+' chapter matches · '+format(known)+' tagged / '+format(points.length)+' total':'Loading chapter tags...';$('chapter-hint').textContent=active?'Chapter tags indicate reported introduction or association, not guaranteed access. Mission progress may still apply. Unknown locations are '+($('include-unknown').checked?'included; spoilers may appear.':'hidden.'):mode==='unknown'?'These markers have no reliable chapter tag yet.':'All chapter tags are included; other map filters still apply.';}
+function storeChapter(){try{LXSlots.store.setItem(CHAPTER_STORAGE,JSON.stringify({mode:$('chapter-select').value,scope:$('chapter-scope').value,unknown:$('include-unknown').checked}));}catch(e){}}
+function restoreChapter(){try{const c=JSON.parse(LXSlots.store.getItem(CHAPTER_STORAGE)||'{}');if(['all','1','2','3','4','5','6','unknown'].includes(c.mode))$('chapter-select').value=c.mode;if(['through','exact'].includes(c.scope))$('chapter-scope').value=c.scope;$('include-unknown').checked=c.unknown===true;}catch(e){}updateChapterControls();}
+function changeChapter(){LXBrowse.unfocus();window.LXTracker?.end();storeChapter();updateChapterControls();if(selected&&!chapterAllowed(selected))closeDetail();resultLimit=60;if(hasDataset&&currentTab==='codes')renderCodes();queueRender();}
+
+/* Field notes: compiled 3 Dec 2026 from community guides. Coordinates are game-world metres.
+   at = 'category|feed name' to attach to an existing pin, all = every pin with that name,
+   xy = own position, ap = area only, wn = unique weapon(s), rename = new display name */
+const ITEMS=[
+/* ---------- PORT GELLHORN ---------- */
+{id:'brooks',rg:'pg',c:['safe','gun','car','cash'],x:192,y:462,p:'a',n:'Brooks Boatworks',a:'North Port Gellhorn docks · Kelly County',code:[['6823','Keypad safe']],
+ w:'Keypad safe inside the main building, up the stairs from the roof entry. A second safe in the same building only needs Break Open.',
+ cl:'A wall map here lists all three Port Gellhorn hideout codes (6823, 6969, 0300). Guides place it in the small building on the east side of the yard.',
+ l:'Clunker 556 rifle (unique) · Smuggler Caracara 4×4 parked out front · about $2,600 in the keypad safe plus about $1,700 from the second safe',
+ wh:'Gang hideout robbery',t:'Come here first. The wall map unlocks La Cascara Motel and Kingpin Bowling too.',v:2},
+{id:'cascara',rg:'pg',c:['safe','gun','car'],x:150,y:505,p:'a',n:'La Cascara Motel',a:'West Port Gellhorn beach, off Gellhorn Ave · Kelly County',code:[['6969','Back-room safe']],
+ w:'Fourth floor, in the room next to the one holding the Scrapper VF5C.',cl:'Brooks Boatworks wall map.',
+ l:'Scrapper VF5C silenced SMG (unique) · Firebug Dominator parked out front (supercharged, no tracker, $2,950 to register) · about $2,500 cash',
+ wh:'Kolt & Associates hideout',v:2},
+{id:'kingpin',rg:'pg',c:['safe','gun','cash'],x:204,y:552,p:'a',n:'Kingpin Bowling',a:'South Port Gellhorn · Kelly County',code:[['0300','Office safe']],
+ w:'Office safe on the east side of the building. Sticky bombs open it too.',cl:'Brooks Boatworks wall map. Players say the code works without reading it.',
+ l:'Gutterball Moreland 850 shotgun on a pool table · Crowex Octane "Orca" watch in a side room · about $2,150 cash',v:2},
+{id:'june',rg:'pg',c:['cash','gun'],x:224,y:498,p:'r',n:'June Import & Export',a:'Port Gellhorn · Kelly County',
+ w:'Robbery opportunity. Molotov crate just outside. Small Break Open safe at the far left from the entrance; stash bag inside.',
+ l:'About $1,200 cash · Kolt & Associates Vatra SMG (unique)',t:'Police respond fast here. Grab the safe and go.',v:2},
+{id:'pgtrailer',rg:'pg',c:['safe'],x:244,y:528,p:'r',n:'Port Gellhorn trailer',a:'Port Gellhorn · Kelly County',code:[['5710','Small safe']],
+ cl:'Green sticky note on the workbench.',l:'Pocket change (about $84)',v:1},
+{id:'delights',rg:'pg',c:['safe','cash'],x:198,y:524,p:'r',n:'Delights Cabaret (Afternoon Delight)',a:'Port Gellhorn · Kelly County',code:[['2008','Office safe']],
+ w:'Back-room office safe.',l:'Marked bills',wh:'Chapter 2 story job',v:2},
+{id:'moses',rg:'pg',c:['car'],x:226,y:478,p:'r',n:'Watkins Auto Parts (Moses)',a:'Port Gellhorn · Kelly County',
+ w:'Moses registers stolen cars here once the Chapter 2 mission "Moses" is done. Your first registration is free.',
+ l:'Moses\' Custom Emperor Sultan, the reward for his 7-car fetch list (includes a \'77 Bandido and a Nightblade bike near Ambrosia, an \'85 Fudo and an old Yosemite around Port Gellhorn)',
+ t:'Register reward cars right away ($1,600 for the Sultan). Unregistered or wrecked reward cars are gone for good.',v:2},
+{id:'raceway',rg:'pg',c:['car'],x:252,y:452,p:'r',n:'Raceway back garage',a:'Behind the racetrack · Port Gellhorn',
+ w:'Enter by a side door and walk through the offices into the bay.',l:'Skyline-style drift build',t:'Locked, alarmed and GPS-tracked. $14,000 to register with Moses.',v:1},
+{id:'drifter',rg:'pg',c:['gun'],x:160,y:448,p:'a',n:'Shrewsbury Drifter Ammu-Nation',a:'Far northwest Port Gellhorn',
+ l:'Sells the Darknite Drifter (unique variant)',v:1},
+{id:'yardsale',rg:'pg',c:['egg'],x:190,y:582,p:'a',n:'Arthur Morgan\'s hat',a:'Yard sale, southern end of Port Gellhorn',
+ w:'The hat sits on a guitar case on a couch.',l:'Red Dead Redemption 2 hat, $35, wearable by Jason and Lucia. One guide also lists a similar hat at a flea market for $5.',wh:'Chapter 2',v:2},
+
+/* ---------- AMBROSIA & KELLY COUNTY ---------- */
+{id:'ufo',rg:'kelly',c:['egg'],x:300,y:502,p:'a',n:'UFO abduction',a:'Country road NW of the Starlet Motel, east of Port Gellhorn · Kelly County',
+ w:'Find an abandoned car with its doors open and lights flashing. Follow the trail into the woods and free the floating woman.',
+ l:'Hidden trophy "The Truth Is Out There". Starts the alien questline (see Alien base in Pelican Valley). The Starlet Motel also has a Love Fist sticker and a purple hippo bin.',
+ wh:'Chapter 2 onward, around 2am, alone. Partly random, so try another night if nothing spawns.',v:2},
+{id:'monument',rg:'kelly',c:['egg'],x:365,y:410,p:'r',n:'Monument of Leonidan Supremacy',a:'Manifest Canyon · Kelly County',
+ w:'Walk up to the horse monument. The controller vibrates and beeps in a Morse-like pattern. Stone circles on Mount Kalaga\'s summit look connected.',
+ l:'Unsolved so far, with no known reward. The cell-tower computer in Manifest Canyon holds code 6156 for the Moreau trailer garage.',v:1},
+{id:'westamb',rg:'kelly',c:['safe','car','gun'],x:495,y:686,p:'r',n:'Garage west of Ambrosia',a:'West of Ambrosia · Kelly County',code:[['120113','Garage']],
+ cl:'A card in a hidden tunnel north of Leonida State Prison.',l:'Unique car in the garage · Convict Kalinga .50 (unique) in the tunnel',v:1},
+{id:'ambrosia',rg:'kelly',c:['car'],x:548,y:712,p:'r',n:'Ambrosia standout cars',a:'Ambrosia Raceway Park & Allied Crystal',
+ w:'Raceway: Murica Dominator, Blue Drake Penumbra. Allied Crystal plant: 1776 Phantom, Old Glory Caracara. Revenant Gauntlet in a barn, Henshaw Rhode by Lake Leonida, Gold Rope Infernus around town.',
+ l:'Ambrosia has about 16 standout vehicles, the second most anywhere in Leonida',v:1},
+{id:'wolf',rg:'kelly',c:['safe','cash'],x:622,y:706,p:'r',n:'Biker hideout (The Thirsty Wolf)',a:'East of Ambrosia · Kelly County',code:[['1982','Safe']],
+ w:'Hideout safe. A black "Final Chapter" flag hangs by the back-room exit.',cl:'The Final Chapter banner. The year on it is the code.',l:'About $900 to $2,100 cash',v:2},
+
+/* ---------- LUMMOX & MOUNT KALAGA ---------- */
+{id:'charger',rg:'lummox',c:['car','egg'],x:330,y:238,p:'a',n:'Dom\'s Charger (DriveShaft Gauntlet)',a:'Grayson, San Malo Bay · Lummox County',
+ w:'Behind Sid Thompson\'s wooden house, northeast of the Grayson town marker near the railway. Rusty faded-blue muscle car with a supercharger.',
+ l:'Bravado DriveShaft Gauntlet, free to take',t:'Repaint it black at Pay \'n\' Spray, then register it with Moses.',v:2},
+{id:'vamos',rg:'lummox',c:['safe','car'],x:306,y:262,p:'r',n:'Grayson garage (Vamos job)',a:'Grayson / west of Moreau · Lummox County',code:[['2727','Garage']],
+ cl:'Number plates on a house door and on the trailer walls.',l:'Declasse Vamos for Moses\' job (Martha\'s Vamos is in Bonanza)',v:2},
+{id:'moreau',rg:'lummox',c:['safe','car','cash'],x:350,y:280,p:'r',n:'Moreau trailer garage',a:'Moreau · Lummox County',code:[['6156','Garage']],
+ cl:'Computer at the cell tower in Manifest Canyon.',l:'A jeep (Canis Nancy\'s Crawler in one video) plus cash',v:1,late:1},
+{id:'firewatch',rg:'lummox',c:['safe'],x:732,y:172,p:'r',n:'Stone Hills firewatch shed',a:'Mount Kalaga National Park · Lummox County',code:[['69185','Shed']],
+ cl:'Purple sticky note in a cabin on Mount Kalaga.',l:'Unknown so far',v:1,late:1},
+{id:'novel',rg:'lummox',c:['egg'],x:560,y:192,p:'r',n:'New Austin novel',a:'West Kalaga · Lummox County',
+ w:'In a building north of Taco Bomb in West Kalaga. Another copy sits in Jacob\'s Tavern, Millport.',l:'Readable Western about New Austin (Red Dead nod)',v:1},
+{id:'bret',rg:'lummox',c:['gun'],x:470,y:250,p:'r',n:'Killtelligence SM-69',a:'Bret Vogel\'s marker · Lummox County',
+ wh:'After Chapter 2 "Coffee Break", start "Veteran Hunted (Meet Bret)" when his text arrives.',l:'Bret hands you the hunting sniper. It\'s stored in Ammu-Nation weapon lockers afterwards.',v:1},
+
+/* ---------- LEONARD COUNTY ---------- */
+{id:'farmfix',rg:'leonard',c:['safe','gun','car','cash'],x:868,y:602,p:'a',n:'Farm Fix meth lab',a:'McKittrick Farm near Belville · Leonard County',code:[['2121','Office safe']],
+ w:'Office safe upstairs.',cl:'Notebook on the workbench in the ground-floor packaging room.',
+ l:'Throttler Verro shotgun in an upstairs case · Western Searing Zombie Bobber under the office · crystal meth · a chopper in the warehouse · cash',v:2},
+{id:'photohouse',rg:'leonard',c:['egg'],x:914,y:656,p:'r',n:'San Andreas photo house',a:'Belville · Leonard County',
+ w:'House with a white picket fence and two palm trees. Break into the garage.',l:'A wall of photos and notes from a conspiracy theorist who has decided he lives inside a video game',v:2},
+{id:'bunker',rg:'leonard',c:['safe','gun','egg'],x:1150,y:520,p:'a',n:'Presidential bunker',a:'Island just north of Waning Sands · Leonard County',code:[['010317','Door'],['2975','Safe']],
+ w:'Round steel door on the island opens a tunnel. Inside: restore power, use the desk phone, then open the safe.',
+ cl:'Door: blueprint, radio recording and a "Sharktooth Island" photo in a veteran\'s apartment on NW 4th Avenue, Little Cuba. Safe: "Protocol #2" (2341) on the desk tells you the digit order.',
+ l:'Russo\'s 1922 pistol (unique) · a photo marked "OBSESS" that leads onward',v:2,late:1},
+
+/* ---------- VICE CITY & ISLANDS ---------- */
+{id:'janjak',rg:'vc',c:['safe','gun','cash'],x:958,y:900,p:'a',n:'JanJak\'s Garage',a:'SW of La Perle · Vice City',code:[['4444','Safe']],
+ w:'The room past the office.',cl:'Green sticky note on the office fridge.',l:'KZ-59 rifle in the office · about $2,200',wh:'Chapter 3 robbery',v:2},
+{id:'sneaker',rg:'vc',c:['safe','cash'],x:974,y:882,p:'a',n:'Illegal Sneaker Trade',a:'La Perle · Vice City',code:[['4124','Upstairs safe']],
+ w:'Upstairs, third door from the right.',cl:'Note in the store.',l:'Cash',v:2},
+{id:'vanessa',rg:'vc',c:['safe','car'],x:984,y:894,p:'a',n:'Vanessa\'s garage',a:'Next to Auntie\'s Place, La Perle · Vice City',code:[['92665','Keypad']],
+ cl:'WhatUp message hints: Muffins, Queen, 15.',l:'Vanessa\'s pink Growler, and the garage becomes yours',wh:'Story',v:2},
+{id:'san4san',rg:'vc',c:['car'],x:966,y:872,p:'r',n:'San4San garage',a:'La Perle · Vice City',l:'\'72 Tulip / Pink Gin Tulip',v:1},
+{id:'veteran',rg:'vc',c:['egg'],x:970,y:938,p:'r',n:'Veteran\'s apartment (bunker clues)',a:'NW 4th Avenue, Little Cuba · Vice City',
+ w:'Bunker blueprint, radio recording and the Sharktooth Island photo.',l:'Everything you need for the Presidential bunker door (010317)',v:1,late:1},
+{id:'guardia',rg:'vc',c:['safe','car','cash'],x:978,y:924,p:'a',n:'Casa Guardia',a:'Little Cuba · Vice City',code:[['1965','Safe']],
+ cl:'A note listing all three Guardia codes (also 1122 and 8046).',l:'Cash · an orange luxury car parked at the residence. Guides rate it one of the best loot spots.',v:2},
+{id:'saberfac',rg:'vc',c:['safe'],x:990,y:934,p:'a',n:'Saber Shipping Facility',a:'Little Cuba · Vice City',code:[['1122','Office safe']],cl:'Guardia three-code note.',v:2},
+{id:'saberyard',rg:'vc',c:['safe','cash'],x:996,y:948,p:'a',n:'Saber Shipping Yard',a:'Little Cuba · Vice City',code:[['8046','Manager\'s office safe']],
+ w:'Molotov crate on the left as you enter. Cocaine bricks ($400 each) in the right-most building. Safe in the manager\'s office.',cl:'Guardia three-code note.',l:'Cash · cocaine · a pistol that goes to your locker',v:2},
+{id:'blackeagle',rg:'vc',c:['safe','gun','cash'],x:946,y:860,p:'a',n:'Black Eagle warehouse',a:'Balsero · Vice City',code:[['789987','Office door'],['031462','Safe']],
+ cl:'Robbery map card.',l:'About $5,100 cash · Black Eagle Import Kalinga .50 (one video shows an M306 TMR rifle instead)',v:2},
+{id:'carrier',rg:'vc',c:['safe','cash'],x:956,y:874,p:'a',n:'Leonida Carrier Warehouse',a:'Balsero · Vice City',code:[['9256','Large safe']],
+ w:'Floor hatch inside. Leave the large safe for last.',l:'GRX 556 rifle · Crowex Octane "Midas" watch on the desk in the small office with a pink chair and a laptop',v:2},
+{id:'griffin',rg:'vc',c:['gun'],x:922,y:888,p:'a',n:'Griffin range bunker',a:'Balsero, SW of Griffin Shooting Range · Vice City',
+ w:'In the junkyard, an RV covered in antennas hides a floor hatch to a bunker.',l:'Conspiracist Type 9 machine pistol (unique) · Hauners H-AT rocket launcher with rockets · ammo and grenades',wh:'After Chapter 1 "Building a Life"',v:2},
+{id:'kitty',rg:'vc',c:['safe'],x:938,y:850,p:'r',n:'Kitty Litter lab garage',a:'North Balsero · Vice City',code:[['1999','Shutter']],cl:'"Take Out Kitty Litter" card.',wh:'Story',v:1},
+{id:'vault',rg:'vc',c:['egg'],x:1018,y:908,p:'a',n:'The Vault radio station',a:'Downtown, south of Jack of Hearts, west of NINE1NINE',
+ w:'Scan the red poster just inside the entrance with WAiNK (R1 / RB).',l:'Unlocks The Vault station (underground house and techno). Counts toward Unique Playlists.',v:1},
+{id:'noflush',rg:'vc',c:['egg','safe'],x:1030,y:912,p:'a',n:'No Flushers',a:'NINE1NINE restroom, Downtown Vice City',code:[['8554013','Meeting shutter']],
+ w:'"Stop! Don\'t Flush" QR poster in the last stall (another one is on Corsair Key). Scan it and reply TRUTH, meet Dr. Merle at Frank\'s Waffles at night, then find the chamber at a sewage plant.',
+ cl:'Shutter code is on No Flusher\'s Note (single report).',l:'Permanent stamina boost',v:2},
+{id:'marbelle',rg:'vc',c:['egg','safe','cash'],x:1008,y:974,p:'a',n:'Marbelle Hotel (Silent Hill)',a:'Southern Crosstown · Vice City',code:[['955214','Ground-floor safe']],
+ w:'Boarded-up hotel. Enter through the back door and go upstairs, then walk through the door that opens by itself. Fog covers the city until you open the safe.',
+ cl:'An "Old Note" upstairs, after the lights go out.',l:'Cash · Crowex Ambassador "Breakfast" watch',v:2},
+{id:'infernus',rg:'vc',c:['car'],x:1026,y:958,p:'a',n:'Crosstown Police garage',a:'9th Street, just east of Rockridge Hospital',
+ w:'Level 7 of the parking structure.',l:'1996 Pegassi Infernus',
+ t:'Needs the Key Cloner (Chapter 3). Slip in behind an exiting cruiser, sneak up seven floors, jump the roof ramp to lose your stars, then pull the police tracker.',v:2},
+{id:'banshee',rg:'vc',c:['car'],x:996,y:998,p:'r',n:'Sunrise Premium Autos',a:'Southside · Vice City',l:'Bravado Banshee standout',v:1},
+{id:'vcia',rg:'vc',c:['car'],x:894,y:934,p:'r',n:'VCIA hangars',a:'Vice City International Airport',l:'Love Fist Shamal · Atlantic Volatus · Booty FCR 1000, all in hangars or lockups',v:1},
+{id:'dexter',rg:'vc',c:['egg'],x:1120,y:858,p:'a',n:'Dexter\'s apartment',a:'Trinity Apartments, Washington Island',
+ w:'Second floor near the Pay \'n\' Spray icon. The apartment is locked, so climb to the roof.',l:'Rooftop toolbox kill kit (knife, rope, duct tape, syringe). A "Slice of Life" style boat sits at the jetty.',v:2},
+{id:'paulwalker',rg:'vc',c:['car','egg'],x:1094,y:922,p:'a',n:'Paul Walker\'s car',a:'Vespucci Island, the middle Rialto island',
+ w:'White villa behind privacy hedges, across from a house under construction. Glass side door next to the garage. Disable the alarm panel inside and hit the door switch.',
+ l:'Green Maibatsu \'97 Penumbra FF. Very fast, but fragile.',t:'Register it at Pay \'n\' Spray or with Moses to keep it.',v:2},
+{id:'emerus',rg:'vc',c:['car'],x:1108,y:924,p:'a',n:'Royal Ruby Emerus',a:'Mansion off Neptune Circle, Vespucci Island',
+ w:'Small garage. Armed guards watch the front gate, so go round the side and hop the hedge.',l:'Royal Ruby Truffade Emerus, resells for about $33,000. A Grotti Itali RSX is also on Vespucci.',v:1},
+{id:'goldsuv',rg:'vc',c:['car'],x:1092,y:954,p:'a',n:'Solid gold SUV',a:'Bottom-center of Casanova Island',
+ w:'House garage.',l:'Solid gold Pegassi SUV ("CASH TALKS"). A matching gold supercar spawns by the beach at the Crimson Palms condos.',v:1},
+{id:'starfish',rg:'vc',c:['car'],x:1084,y:893,p:'r',n:'Starfish Island mansions',a:'Starfish Island',
+ l:'Andrew Node\'s Thrax · Dante\'s Vitello (Dante Fresh\'s mansion) · Fatstaks Dubsta · Big Cat Furia · Burnished Alvino · Buckingham Jubilee',v:1},
+{id:'dalton',rg:'vc',c:['car'],x:1078,y:1030,p:'r',n:'Randy\'s job (Truffade Thrax)',a:'Dalton Island',l:'Truffade Thrax. Randy\'s job is also where the Key Cloner comes from.',wh:'Story job',v:1},
+{id:'chatfield',rg:'vc',c:['safe','car','cash'],x:1072,y:1062,p:'r',n:'Chatfield Storage & Logistics',a:'Waxman Island',code:[['5800','Office safe']],
+ cl:'An email thread on a laptop in the container yard shows the same code.',l:'Stacks of cash · Purple Drank Emerus (about $33k) in or near a shipping container',v:2},
+{id:'oceanbeach',rg:'vc',c:['egg'],x:1154,y:1018,p:'r',n:'"In The Beginning" trophy',a:'Ocean Beach, Vice Beach',w:'Enjoy a cocktail with a view at Ocean Beach.',l:'Trophy (a nod to the original Vice City)',v:1},
+
+/* ---------- HAMLET & SOUTH VICE-DALE ---------- */
+{id:'eggtower',rg:'hamlet',c:['egg'],x:872,y:1040,p:'a',n:'Literal Easter egg',a:'Radio tower north of Hamlet (Bluegrass), the tallest in Vice-Dale',
+ w:'Climb the ladders (5 to 8 minutes). Take an egg from the nest at the top and throw it off the edge at full power.',l:'Secret cutscene showing where the egg lands. The top doubles as a BASE jump start.',v:2},
+{id:'pineapple',rg:'hamlet',c:['egg'],x:892,y:1044,p:'a',n:'SpongeBob pineapple',a:'Cicada Avenue near Bluegrass',l:'Pineapple-shaped bus stop you can sit at',v:1},
+{id:'nova',rg:'hamlet',c:['safe','car','cash'],x:900,y:1076,p:'a',n:'Nova Auto Junkyard (M7)',a:'Hamlet, off Gallerina St near Curt\'s Barber Shop, east of Boone Speedway',code:[['7777','Office safe']],
+ cl:'Written on the wall facing the safe.',l:'$1,100 to $7,000 reported · Bravado Gauntlet Hellfire at the back of the yard',
+ t:'The Gauntlet needs the Key Cloner (Chapter 3). Open the main gates first, since they\'re your only exit once M7 start shooting.',v:2},
+{id:'impound',rg:'hamlet',c:['egg'],x:868,y:1060,p:'r',n:'Hamlet impound yard',a:'Hamlet',l:'"ASS MAN" plate with a flamingo (a nod to The Phoenix)',v:1},
+{id:'teddy',rg:'hamlet',c:['cash','gun'],x:930,y:1104,p:'a',n:'Teddy Bear Factory',a:'Red Apollo Aggregates warehouse SE of Hamlet · South Vice-Dale',
+ w:'Look for three big rectangular pools beside the highway. Break open the grey side door next to the Apollo trailer. Everyone inside is already dead.',
+ l:'$6,000 marked-bills bag on the middle table · cocaine in both teddy-bear vans and the offices · cash register · Break Open office safe with cash and the Leroy Rook silver card (about $6,000 at a pawn shop) · Duke 556 rifle on the floor',
+ t:'Bring a van with trunk space. Worth roughly $13k to $20k once you fence it.',v:2},
+{id:'storage',rg:'hamlet',c:['gun','cash'],x:902,y:1116,p:'a',n:'Industrial storage building',a:'South of Hamlet, by the highway',
+ w:'Follow the screaming. Search the inner rooms for the weapon case.',l:'Marabunta Grande Hobo shotgun (unique) · table cash · yellow toolbox',v:2},
+{id:'manatee',rg:'hamlet',c:['cash','gun'],x:874,y:1120,p:'a',n:'Manatee Motel',a:'South of Hamlet, beside the marsh (Kingfishers)',
+ w:'Clear the gang (a tiger may turn up), then search the rooms: a safe and cash hidden in a wall vent.',l:'Kingfishers Laird 350 sniper (unique) in the next room · cocaine · Molotovs',v:2},
+{id:'hunters',rg:'hamlet',c:['gun'],x:850,y:1104,p:'a',n:'Hunter\'s Laird 350',a:'Roadside south of Hamlet, near Grassrivers',
+ w:'Talk to the two hunters, recover their pickup, then drive the injured one to the hospital ER entrance.',l:'Hunter\'s Laird 350 sporting rifle (unique)',v:1},
+{id:'watsonsafe',rg:'hamlet',c:['safe'],x:792,y:1102,p:'a',n:'Watson Bay Safehouse',a:'West of Hamlet, north of Watson Bay',code:[['1819','Safe']],
+ cl:'Last line of an email on the kitchen computer. The map card prints it too.',v:2},
+{id:'palmer',rg:'hamlet',c:['safe','cash'],x:774,y:1140,p:'r',n:'Palmer Fishing Warehouse',a:'Watson Bay',code:[['1886','Safe']],cl:'Email on the computer under the stairs.',l:'Cash',v:2},
+{id:'watsoncars',rg:'hamlet',c:['car','gun'],x:744,y:1124,p:'r',n:'Watson Bay standouts',a:'Watson Bay',l:'Cold Case L35P (swamps) · Rocket Slamvan (marina) · Black Moth Kamacho (remote property) · a box of Molotovs',v:1},
+
+/* ---------- PELICAN VALLEY, COTTONMOUTH & GRASSRIVERS ---------- */
+{id:'crablab',rg:'swamp',c:['safe','gun','cash','egg'],x:826,y:1168,p:'a',n:'Pelican Valley Outpost (Crab Lab)',a:'Swamp off the western shore of Pelican Valley, by boat',
+ code:[['CLEAVES','Computer password'],['0072','Safe'],['0212','Boathouse door']],
+ w:'Turn on the power behind the main building. Log into the computer in the middle house, open the safe, then the shack at the end of the dock.',
+ cl:'Computer hint "double success". A paper in the shed shows 0036, so double it. The safe note reads "Emergency go protocol 0212".',
+ l:'About $1,100 in the safe · $10,000 marked-bills bag · Crabshack VF5 SMG (unique)',t:'Logging off after reading the files triggers the giant crab ambush. It can\'t be killed, so run.',v:2},
+{id:'cabin',rg:'swamp',c:['gun'],x:844,y:1186,p:'r',n:'Ruined swamp cabin',a:'Pelican Valley swamps, by boat',
+ l:'Swamp Bait Akulus revolver on the bloody floor · Cruel Huntsman\'s SM-69 sniper on the back porch, with ammo',wh:'Chapter 1',v:1},
+{id:'alien',rg:'swamp',c:['egg','safe'],x:864,y:1150,p:'r',n:'Alien base',a:'Pelican Valley swamps, west of the road north from Key Lento',code:[['2314','Facility door, varies']],
+ w:'After the UFO abduction, keep sleeping to wake aboard the ship. Solve the solar-system model, the control panel and the machine puzzle (milk bottle), then open the restricted facility and walk the alien out.',
+ cl:'The door uses 1, 2, 3 and 4 in an order that changes per save. 2314 and 1324 are both reported.',l:'Permanent boosts to health, stamina and Focus for Jason and Lucia',v:2,late:1},
+{id:'cottonmouth',rg:'swamp',c:['safe','cash'],x:922,y:1153,p:'a',n:'Cottonmouth Lake trailer',a:'NW side of the southern island, Cottonmouth Lake',code:[['44017','Safe']],
+ w:'Safe under the microwave.',cl:'Highlighted numbers in the photos on the trailer wall. If it fails, try 44071 (one guide prints it that way).',l:'A little cash · a collectible card (Laki Maivia bronze, about $1,350 at a pawn shop)',v:2},
+{id:'skunkape',rg:'swamp',c:['egg'],x:954,y:1164,p:'r',n:'Skunk Ape (Bigfoot)',a:'Marshes on the SE side of Cottonmouth Lake (Gullet Marsh)',
+ w:'Grab a flyer (one is at Skeeter\'s Bar in Hamlet), then talk to Kirk. It only starts at night.',l:'A totem shrine knocks you out and you glimpse its silhouette. Weazel News covers the sightings on Jason\'s TV. Kirk\'s Skunk Ape missions are the full hunt.',v:2},
+{id:'kingfishers',rg:'swamp',c:['gun','cash'],x:690,y:1126,p:'r',n:'Kingfishers compound',a:'Wetman Bay, Grassrivers · Mariana County',
+ w:'Approach by boat and clear the guards. The weapon case is on the desk in the building closest to the water.',l:'Kingfishers W-22 small-game rifle (scope and suppressor)',wh:'Unlock the Kingfishers robbery in the opening story',v:2},
+{id:'sunriserv',rg:'swamp',c:['safe','cash'],x:612,y:1092,p:'r',n:'Sunrise RV Park',a:'Mariana County (Kingfishers)',code:[['6769','Dockhouse safe']],
+ cl:'Circled note to "Rhett" in the camp.',l:'$1,700 to $4,200 reported',v:2},
+{id:'planecrash',rg:'swamp',c:['cash'],x:640,y:990,p:'r',n:'Plane crash sites',a:'Grassrivers',l:'Repeatable cash finds out in the wetlands',v:1},
+{id:'blacksite',rg:'swamp',c:['safe','gun','car'],x:722,y:902,p:'r',n:'IAA Black Site hatch',a:'Southern North Mariana County, south of the highway Ammu-Nation',code:[['085355','Hatch keypad']],
+ w:'Ground hatch. The keypad is on a tree.',l:'Cold War 556 rifle (unique) · Hauners Ridgway tank in the hangar below',v:2,late:1},
+
+/* ---------- LEONIDA KEYS ---------- */
+{id:'jason',rg:'keys',c:['egg','cash'],x:902,y:1250,p:'a',n:'Jason\'s house',a:'Key Lento',
+ w:'Michael De Santa\'s boat is moored outside, and its GPS still shows Los Santos. A GTA IV-era memoir sits on the side table by the back door. Loose bedroom floorboards are your Chapter 1 cash stash.',
+ wh:'Chapter 1 covers the memoir and your own stashed cash. After Chapter 1 the loose cash is lost, but the separate $5,000 Rainy Day Fund box is reported to survive.',v:2},
+{id:'threesheets',rg:'keys',c:['cash','gun'],x:928,y:1257,p:'a',n:'Three Sheets Liquor (exotic animal front)',a:'Key Lento',
+ w:'Go round the back into the exotic-animal area, deal with the armed guys and talk to the red parrot. It points you to the generator, where cash sits in the wall vent.',
+ l:'About $1,300 in the vent, plus a small safe and loose cash (about $2,000 to $2,300 total) · a unique weapon',wh:'Opens after you help neighbour Shirley',v:2},
+{id:'kltower',rg:'keys',c:['cash'],x:886,y:1242,p:'a',n:'Key Lento radio tower',a:'Near Jason\'s house and Nifty Threads Islandwear',
+ w:'Climb to the control room, then out onto the upper balcony.',l:'Shrewsbury SM-69 sniper (regular) · 2 collectible cards (control room, and a yellow box by the sniper) · parachute',v:1},
+{id:'ruiner',rg:'keys',c:['car'],x:914,y:1253,p:'a',n:'Turbo Ruiner',a:'Key Lento, a few doors east of Jason\'s house',
+ l:'Flame-painted muscle car. Unlocked, no alarm or tracker, appears in the daytime early on.',t:'About $6,000 to register. Can\'t afford it yet? Repaint it and park it at Jason\'s for now.',v:1},
+{id:'brianlockup',rg:'keys',c:['safe'],x:940,y:1262,p:'r',n:'Brian\'s Lockup',a:'Key Lento',code:[['7700','Door keypad']],l:'Brian\'s strong box',wh:'Reported late-story lockup; exact chapter not verified',v:1,late:1},
+{id:'comshot',rg:'keys',c:['gun'],x:872,y:1240,p:'r',n:'Unpacked Comshot 12',a:'Northwest Key Lento',l:'Unique close-range weapon',v:1},
+{id:'stilt',rg:'keys',c:['cash'],x:848,y:1274,p:'a',n:'Ocean stilt house',a:'Offshore, NE of Corsair Key',
+ w:'The northernmost Kingfishers stilt house. Everyone\'s already dead. Use Focus to find the loose floorboard under the window.',l:'Cash on bodies and under the floor · cocaine',v:2},
+{id:'cooldog',rg:'keys',c:['egg','cash'],x:722,y:1222,p:'r',n:'Cool Dog',a:'Open water, Gambit Bay',
+ w:'Take a boat well out, jump in and swim until you\'re stranded. Wait for the barking.',l:'A dog on a jet ski takes you to a beach full of dogs. Wallet with about $1,200 and sunglasses, and a jet ski home.',v:2},
+{id:'drugmule',rg:'keys',c:['gun'],x:770,y:1298,p:'a',n:'Drug Mule KZ-59',a:'Underwater off the north coast of Riquezas Keys',
+ w:'Floating drug packages mark a sunken speedboat. Dive and search underneath it, and watch your breath.',l:'Drug Mule KZ-59 rifle (unique)',v:1},
+{id:'gorse',rg:'keys',c:['gun'],x:664,y:1325,p:'a',n:'Smuggler Gorse 425',a:'Beach on the northernmost Permit Keys island',
+ w:'In the sand beside a tilted wooden smuggler boat.',l:'Smuggler Gorse 425 shotgun (unique)',v:1},
+{id:'nipper',rg:'keys',c:['gun'],x:690,y:1372,p:'a',n:'Assassin Nipper .38',a:'South tip of the SE Permit Keys island, east of Mile Zero Air Station',
+ w:'Derelict spy boat. Climb aboard and open the hatch in the middle of the deck.',l:'Assassin Nipper .38 pistol (unique)',v:1},
+
+/* ---------- CAPRI ---------- */
+{id:'turnt',rg:'capri',c:['gun'],x:304,y:1020,p:'a',n:'Turnt Nipper .38',a:'Bobcat Bight, Capri Island · Mariana County',
+ w:'A crashed paramotor hangs in a coastal pine. Shoot its lines until it drops.',l:'Turnt Nipper .38 pistol (unique)',v:1},
+{id:'capricars',rg:'capri',c:['car'],x:330,y:1002,p:'r',n:'Capri standout cars',a:'Capri',
+ l:'Jackals Caracara (Jackals stadium) · Enforcer Coquette (outside police HQ) · Party Girl Penumbra (hotel lot) · Red Hot Hustler (beachfront hotel) · Pixel Elegy (shipping container) · Pegassi Toros (North Capri)',v:1},
+{id:'wyman',rg:'capri',c:['car'],x:380,y:962,p:'r',n:'Wyman\'s scrapyard',a:'Near Capri',l:'Axanthic Transgressor (Ultimate Edition reward)',v:1},
+
+/* ---------- KNOWN CODE, SPOT NOT PINNED YET ---------- */
+{id:'empeno',rg:'none',c:['safe'],n:'Casa de Empeño',a:'Yasmani\'s jewelry jobs, Chapter 3',code:[['1680','Safe']],cl:'Printed on the job card.',l:'Buffalo skull chain',wh:'Story',v:2},
+{id:'richardson',rg:'none',c:['safe'],n:'Richardson Jewelry & Diamonds',a:'Yasmani\'s jewelry jobs, Chapter 3',code:[['6815','Safe']],cl:'The clerk gives it up.',l:'Diamond ring',wh:'Story',v:2},
+{id:'donovan',rg:'none',c:['safe'],n:'Donovan Banks & Co.',a:'Yasmani\'s jewelry jobs, Chapter 3',code:[['0104','Safe']],cl:'Job card, and a sticky note in the office.',l:'Amethyst necklace',wh:'Story',v:2},
+{id:'frampton',rg:'none',c:['safe'],n:'Frampton Islands bunker',a:'Frampton Islands',code:[['3612','Door']],l:'Door opens on a "Water Analysis and Testing" sign',v:1,late:1},
+{id:'gabriella',rg:'none',c:['safe','cash'],n:'Gabriella sunken ship',a:'Underwater wreck',code:[['0521','Bridge safe']],cl:'"05" by the door, "21" on the cargo hold wall.',l:'Cash · Bancroft\'s Bracelet',v:1,late:1},
+{id:'emerald',rg:'none',c:['safe','cash'],n:'Deserted house',a:'Emerald Springs',code:[['23554','Safe']],cl:'Written on the outhouse roof.',l:'Cash · a rare collectible card',v:1},
+{id:'redapple',rg:'none',c:['safe','car'],n:'Red Apple Orchard garage',a:'Red Apple Orchard',code:[['360782','Garage']],cl:'ManlyGaze magazine, Issue 36 (July 1982).',l:'Declasse Applesauce Bobcat',v:1,late:1},
+{id:'tallaloko',rg:'none',c:['safe','gun','car'],n:'Tallaloko Resort',a:'Evergreen Cabin',code:[['7304','Cabin keypad']],cl:'Symbol puzzle at the resort.',l:'Tallaloko Knife · jewelry box · a one-off Pegassi Tempesta at the resort',v:1},
+{id:'labfees',rg:'none',c:['safe'],n:'Lab Fees acid lab',a:'Back-room door',code:[['0420','Door']],cl:'Sticky note on the shop notepad.',wh:'Story',v:1},
+{id:'pete',rg:'none',c:['safe'],n:'Pete\'s plane (recovery)',a:'Plane recovery job',code:[['3718','Keypad']],cl:'Shows up in your Notes.',wh:'Story',v:1},
+{id:'pawnstash',rg:'none',c:['safe'],n:'Pawn stash',a:'Location not given',code:[['3681','Stash']],v:1},
+{id:'donnie',rg:'none',c:['gun'],n:'Donnie\'s H&L .38',a:'Mission "Don Gone", Chapter 1',w:'Open the trunk of Donnie\'s Dinka Blista before you get rid of the car.',l:'Donnie\'s H&L .38 revolver (unique)',t:'Missable. Destroy the car first and it\'s gone for that playthrough.',v:1}
+];
+ITEMS.push({id:'avery',c:['safe'],n:'Avery Pawn',a:'Port Gellhorn',w:'The safe code here changes per save.',cl:'Threaten the clerk and choose "Safe Code?".',v:2});
+const MAPX={
+brooks:{at:'illegal-operations|Kolt & Associates: Brooks Boatworks',xy:[-6556,4334],wn:'Clunker 556'},
+cascara:{at:'illegal-operations|Kolt & Associates: La Cascara Motel',xy:[-6864,3958],wn:'Scrapper VF5C'},
+kingpin:{at:'illegal-operations|Kolt & Associates: Kingpin Bowling',xy:[-6388,3216],wn:'Gutterball Moreland 850'},
+june:{at:'illegal-operations|Kolt & Associates: June Warehouse',xy:[-6501,3558],wn:'Kolt & Associates Vatra SMG'},
+pgtrailer:{xy:[-6450,3650],ap:1},delights:{xy:[-6383,3591]},
+moses:{at:'contacts|Moses',xy:[-6443,3285]},
+raceway:{at:'landmark-real|Gellhorn International Raceway',xy:[-6733,2325]},
+drifter:{xy:[-6850,4350],ap:1,wn:'Darknite Drifter'},
+yardsale:{at:"easter-eggs|Arthur Morgan's Hat: Orchard Avenue Yard Sale",xy:[-6518,2958]},
+ufo:{at:'easter-eggs|UFO Abduction: Abandoned Car',xy:[-5651,5691],t:'This map shows the abandoned-car spawns players have logged. The car only appears around 2am.'},
+monument:{at:'waink-scans|Sculptures: Monument of Leonidan Supremacy',xy:[-5871,5543]},
+westamb:{xy:[-3550,4000],ap:1,wn:'Convict Kalinga .50'},
+ambrosia:{at:'races|Ambrosia Raceway Park',xy:[-2945,4722]},
+wolf:{at:'illegal-operations|Final Chapter: Biker Hideout',xy:[-2019,3916]},
+charger:{at:'standout-vehicles|DriveShaft Gauntlet',xy:[-5388,6977]},
+vamos:{at:"contact-cars|Moses Vehicle: '74 Declasse Vamos",xy:[-5070,7066]},
+moreau:{xy:[-3750,7700],ap:1},firewatch:{xy:[-4030,6880],ap:1},novel:{xy:[-4257,7230],ap:1},
+bret:{at:'contacts|Killtelligence Provisions',xy:[-2794,7373],wn:'Killtelligence SM-69'},
+farmfix:{at:'illegal-operations|Final Chapter: Farm Fix Meth Lab',xy:[-1201,3728],wn:'Throttler Verro'},
+photohouse:{xy:[-1400,2850],ap:1},
+bunker:{at:'easter-eggs|Presidential Bunkers: Sharktooth Island Bunker',xy:[133,5294],wn:"Russo's 1922 Pistol"},
+janjak:{at:"illegal-operations|San4San: Janjak's Garage",xy:[-1270,1206]},
+sneaker:{at:'illegal-operations|San4San: Illegal Sneaker Trade',xy:[-1001,1489]},
+vanessa:{xy:[-975,1395],ap:1},
+san4san:{at:'standout-vehicles|Pink Gin Tulip',xy:[-1270,1205]},
+veteran:{xy:[-1250,250],ap:1},
+guardia:{at:'illegal-operations|The Guardia Brothers: Casa Guardia',xy:[-1134,389]},
+saberfac:{at:'illegal-operations|The Guardia Brothers: Saber Shipping Facility',xy:[-1541,579],a:'Balsero · Vice City (Guardia Brothers)'},
+saberyard:{at:'illegal-operations|The Guardia Brothers: Saber Shipping Yard',xy:[-1422,183],a:'Vice City (Guardia Brothers)'},
+blackeagle:{at:'gun-stores|Black Eagle',xy:[-2578,1372],ap:1,wn:'Black Eagle Import Kalinga .50',t:'Guides call it the Black Eagle warehouse in Balsero. It is pinned at the Black Eagle location in the data feed, just north of Balsero.'},
+carrier:{at:'criminal-compounds|Leonida Carrier Warehouse',xy:[-2349,693]},
+griffin:{xy:[-2380,1190],ap:1,wn:'Conspiracist Type 9'},
+kitty:{xy:[-2250,950],ap:1},
+vault:{at:'bars-clubs|The Vault',xy:[-776,471]},
+noflush:{at:'bars-clubs|NINE1NINE',xy:[-671,473]},
+marbelle:{at:'easter-eggs|Haunted Marbelle Hotel: Marbelle Hotel',xy:[-652,663]},
+infernus:{at:"contact-cars|Randy Vehicle: '96 Pegassi Infernus",xy:[-834,783]},
+banshee:{at:'contact-cars|Randy Vehicle: Bravado Banshee',xy:[-1639,-1800]},
+vcia:{xy:[-2600,-150],ap:1},dexter:{xy:[1000,2250],ap:1},paulwalker:{xy:[440,1330],ap:1},
+emerus:{at:'standout-vehicles|Royal Ruby Emerus',xy:[502,1212]},
+starfish:{at:"standout-vehicles|Andrew Node's Thrax",xy:[814,428]},
+dalton:{xy:[1800,-1000],ap:1},
+chatfield:{at:'criminal-compounds|Chatfield Storage & Logistics',xy:[119,358]},
+oceanbeach:{xy:[1700,800],ap:1},eggtower:{xy:[-2600,-2850],ap:1},pineapple:{xy:[-2520,-2960],ap:1},
+nova:{at:'illegal-operations|M7: Nova Auto Junkyard',xy:[-2482,-3408]},
+impound:{xy:[-2650,-3330],ap:1},
+teddy:{at:'landmark-named|Apollo Aggregates',xy:[-1837,-2876],rename:'Teddy Bear Factory (Apollo Aggregates)',a:'Red Apollo Aggregates warehouse east of Hamlet · South Vice-Dale'},
+storage:{xy:[-2450,-3650],ap:1,wn:'Marabunta Grande Hobo'},
+manatee:{at:'illegal-operations|Kingfishers: Manatee Motel',xy:[-3017,-4114],wn:'Kingfishers Laird 350'},
+hunters:{xy:[-2800,-3750],ap:1,wn:"Hunter's Laird 350"},
+watsonsafe:{at:'illegal-operations|La Polilla Negra: Watson Bay Safehouse',xy:[-4576,-2932]},
+palmer:{at:'illegal-operations|La Polilla Negra: Palmer Fishing Warehouse',xy:[-5356,-3132]},
+watsoncars:{at:'standout-vehicles|Black Moth Kamacho',xy:[-4586,-2934]},
+crablab:{at:'easter-eggs|Giant Crab: Research Station',xy:[-3974,-4097],wn:'Crabshack VF5'},
+cabin:{xy:[-3900,-4000],ap:1,wn:"Swamp Bait Akulus · Cruel Huntsman's SM-69"},
+cottonmouth:{xy:[-3500,-4810],ap:1},
+skunkape:{at:'easter-eggs|Skunk Ape: Cottonmouth Lake Trail',xy:[-4008,-3500]},
+kingfishers:{at:'illegal-operations|Kingfishers: Fishing Shacks',xy:[-4505,-4432],wn:'Kingfishers W-22'},
+sunriserv:{at:'illegal-operations|Kingfishers: Sunrise RV Park',xy:[-3479,-4494]},
+blacksite:{wn:'Cold War 556'},
+jason:{at:"safehouses|Jason's House",xy:[-2352,-5530]},
+threesheets:{at:'liquor-stores|Three Sheets Liquor',xy:[-2476,-5972]},
+kltower:{xy:[-2650,-6030],ap:1},ruiner:{xy:[-2300,-5528],ap:1},
+brianlockup:{at:"contacts|Brian's Lockup",xy:[-3253,-6553]},
+comshot:{xy:[-3100,-5500],ap:1,wn:'Unpacked Comshot 12'},
+stilt:{xy:[-1150,-4430],ap:1},
+cooldog:{at:'random-events|Jet Ski Dog Destination',all:1,a:'Open water (Gambit Bay is the usual spot). Pins show where the dog drops you.'},
+drugmule:{xy:[-8083,-5350],ap:1,wn:'Drug Mule KZ-59'},
+gorse:{xy:[-5780,-6220],ap:1,wn:'Smuggler Gorse 425'},
+nipper:{at:'waink-scans|Curiosities: Derelict Spy Vessel',xy:[-5553,-6719],wn:'Assassin Nipper .38'},
+turnt:{at:'landmark-named|Bobcat Bight',xy:[-7240,-1322],ap:1,wn:'Turnt Nipper .38'},
+capricars:{at:'landmark-real|Capri City Jackals Stadium',xy:[-6409,-211]},
+wyman:{at:"contact-cars|Wyman's Cars: Wyman's Scrapyard",xy:[-5973,-167]},
+empeno:{at:'pawn-shops|Casa de Empeño',xy:[1776,1019]},
+richardson:{at:'jewelry-stores|Richardson Jewelry & Diamonds',xy:[-690,-100]},
+donovan:{at:'jewelry-stores|Donovan Banks & Co.',xy:[-1211,-1713]},
+frampton:{xy:[-1013,8310],ap:1},emerald:{xy:[-4100,2400],ap:1},
+redapple:{at:'drone-races|Red Apple Orchard',xy:[-5830,5359],ap:1},
+tallaloko:{at:'drone-races|Tallaloko Lakeside Resort',xy:[-1747,7166],ap:1,wn:'Tallaloko Knife'},
+pawnstash:{at:'pawn-shops|Pawn Stash',xy:[-623,1661]},
+avery:{at:'pawn-shops|Avery Pawn',xy:[-6373,3845]}
+};
+const FIELD=ITEMS.map(it=>{const e=Object.assign({},it,MAPX[it.id]||{});delete e.x;delete e.y;delete e.p;delete e.rg;return e;});
+FIELD.forEach(e=>{if(e.id==='teddy')e.w='Look for three big rectangular pools beside the highway. Break open the grey side door next to the Apollo trailer. Everyone inside is already dead.';});
+const GROUPS=[{id:'money',name:'Cash, loot & robberies',color:'#75d9a0'},{id:'safes',name:'Safes & codes',color:'#f5c166'},{id:'vehicles',name:'Cars & transport',color:'#72b7fa'},{id:'weapons',name:'Guns & weapons',color:'#ff8988'},{id:'secrets',name:'Easter eggs & mysteries',color:'#c5a0fa'},{id:'collectibles',name:'Collectibles & treasure',color:'#f7a8d2'},{id:'activities',name:'Activities & challenges',color:'#ffd78b'},{id:'shops',name:'Shops & services',color:'#86dce3'},{id:'places',name:'Places & landmarks',color:'#a7b5c7'},{id:'other',name:'Other locations',color:'#d1d8df'}];
+const GROUP=Object.fromEntries(GROUPS.map(g=>[g.id,g]));
+const TAG={safe:['safes','Safe & code'],cash:['money','Cash & loot'],gun:['weapons','Unique weapon'],car:['vehicles','Standout car'],egg:['secrets','Easter egg']};
+const NEWCAT={safe:['safes','Safes'],cash:['loot-stashes','Loot stashes'],gun:['unique-weapons','Unique weapons'],car:['standout-vehicles','Standout vehicles'],egg:['easter-eggs','Easter eggs and mysteries']};
+const NEWCATS=new Set(['loot-stashes','unique-weapons']);
+const LANDCATS=new Set(['landmark-real','landmark-named','illegal-operations','criminal-compounds','convenience-stores','liquor-stores','pawn-shops','jewelry-stores','banks','bars-clubs','cafes','fast-food','gun-stores','garages','safehouses','contacts','gas-stations','electronics','barbers','tattoos','casual-street','footwear','sportswear','formal','thrift','souvenir-swimwear','mod-shops','pay-n-spray','payday-loans','car-washes','marinas','airports','public-services','sights','gyms','golf','mini-golf','train-stations','shooting-ranges']);
+const BADNAME=/^"?(Unnamed|ATMs?\b|Bus stops|Electric chargers|Basketball|Pool tables|Arcade|Safe$|Stunt jump|House [A-Z]")/i;
+const STORECATS=new Set(['banks','jewelry-stores','pawn-shops','convenience-stores','liquor-stores','gas-stations','payday-loans']);
+let points=[],byId=new Map(),cats=new Map(),enabled=new Set(),expanded=new Set(),found=new Set(),areas=[],landmarks=[],unplaced=[],selected=null,filtered=[],results=[],resultLimit=60,currentTab='filters',style='night',region='',preset='',map,tile,markerLayer,highlight,hasDataset=false,renderQueued=false,datasetName='GTA6Help',datasetDate='';
+try{const stored=JSON.parse(LXSlots.store.getItem(STORAGE)||'[]');if(Array.isArray(stored))found=new Set(stored.filter(v=>typeof v==='string'));}catch(e){}
+const format=n=>Number(n).toLocaleString('en-US');
+const textValue=v=>v==null?'':String(v);
+const normalize=v=>textValue(v).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[’']/g,'');
+const titleCase=s=>textValue(s).replace(/[-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+function classify(p){const c=normalize(p.category+' '+p.categoryName),g=normalize(p.group);
+  if(/\bsafes?\b|safe-code|door-code|keypad|combination/.test(c)&&!/safehouse/.test(c))return 'safes';
+  if(/easter|myster|curiosit|paranormal|secret|ghost|ufo|no.?flusher|skunk ape/.test(c))return 'secrets';
+  if(/unique.weapon|weapon|gun|firearm|ammo|ammunition|armor|armour|explosive|melee|parachute|ammu.nation/.test(c)&&!/gun range|shooting range/.test(c))return 'weapons';
+  if(/^collectibles?( cards)?$/i.test(g))return 'collectibles';
+  if(/robber|heist|bank|payday|smash|stick.up|gang.hideout|illegal|stash|kitty.litter|loot|cash|atm|fence|pawn|drug|scoop.container/.test(c)||/crime|robberies|heist/.test(g))return 'money';
+  if(/vehicle|\bcars?\b|motorcycle|\bbikes?\b|aircraft|boat|helicopter|garage|pay.n.spray|mod.shop|car.meet|wyman|moses|randy|transport|rental|car.wash|gas.station|ev.charg|train.station|bus.stop|ferry|metro/.test(c)||/vehicles|transport|cars and travel/.test(g))return 'vehicles';
+  if(/collectible|hidden.package|meteorite|flamingo|card|treasure|doubloon|underwater|shipwreck|book|magazine|comic|watch|mural|street.art|waink|sculpture|playlist|message.in.a.bottle/.test(c)||/collectible/.test(g))return 'collectibles';
+  if(/stunt|race|jump|challenge|drone|hunting|fish|meditation|basketball|arcade|golf|\bgym\b|pool|shooting.range|random.event|sport/.test(c)||/activities|stunts|sport/.test(g))return 'activities';
+  if(/shop|store|restaurant|cafe|food|bar|club|tattoo|clothing|footwear|salon|liquor|electronics|hotel|motel|services/.test(c)||/food|shop|clothing|style|services/.test(g))return 'shops';
+  if(/landmark|town|city|district|county|airport|marina|police|hospital|fire.station|safehouse|building|place|island|park|prison/.test(c))return 'places';
+  return 'other';}
+function toPoint(p,i){if(!p||p.x===null||p.y===null||p.x===undefined||p.y===undefined)return null;const x=Number(p.x),y=Number(p.y);if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>16384||Math.abs(y)>16384)return null;
+  const r={id:textValue(p.key||p.id||'point-'+i),name:textValue(p.name||p.categoryName||'Unnamed location'),category:textValue(p.category||'other'),categoryName:textValue(p.categoryName||titleCase(p.category||'Other')),group:textValue(p.group),x,y,lat:-(16384-y)/32,lng:(x+16384)/32,area:textValue(p.area),near:textValue(p.near),note:textValue(p.note),source:textValue(p.source||'community'),mapUrl:textValue(p.mapUrl),pageUrl:textValue(p.pageUrl)};
+  r.bucket=classify(r);r.areaName=r.area||r.near||'Area not supplied';return r;}
+function indexSearch(p){const e=p.ex;p.search=normalize([p.name,p.category,p.categoryName,p.area,p.near,p.note,GROUP[p.bucket].name,p.landmark&&p.landmark.name,(p.codes||[]).map(c=>c.join(' ')).join(' '),e&&[e.n,e.a,e.w,e.cl,e.l,e.wh,e.t,e.wn].join(' ')].join(' '));}
+function safeUrl(u){try{const a=new URL(u);return a.protocol==='https:'?a.href:''}catch(e){return ''}}
+function make(tag,cls,txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;}
+function button(label,fn,cls){const b=make('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;}
+function link(label,url){const u=safeUrl(url);if(!u)return null;const a=make('a','',label);a.href=u;a.target='_blank';a.rel='noopener noreferrer';return a;}
+function dot(color){const d=make('span','dot');d.style.background=color;d.setAttribute('aria-hidden','true');return d;}
+function updateStatus(title,description,retry=false){$('message-title').textContent=title;$('message-text').textContent=description;$('retry').classList.toggle('hidden',!retry);$('map-message').classList.remove('hidden');}
+function hideStatus(){$('map-message').classList.add('hidden');}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.add('hidden'),2600);}
+function setTiles(){if(tile)tile.remove();tile=L.tileLayer(`${OPEN}/tiles/${style==='day'?'day':'night'}/{z}/{z},{y},{x}.webp`,{tileSize:256,minZoom:-2,minNativeZoom:0,maxNativeZoom:5,noWrap:true,bounds:MAP_BOUNDS,keepBuffer:2,attribution:'<a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (CC BY 4.0) · <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">Location data & credits</a>'});tile.addTo(map);LXBrowse.theme();}
+function initMap(){if(typeof L==='undefined'){updateStatus('Map library unavailable','Check your internet connection, then reload this page.',true);return false;}
+  map=L.map('map',{crs:L.CRS.Simple,minZoom:-1,maxZoom:7,zoomControl:false,preferCanvas:true,maxBounds:[[-1120,-320],[96,1120]],maxBoundsViscosity:0.8,zoomSnap:0.125,zoomDelta:1,attributionControl:true});
+  L.control.zoom({position:'bottomright'}).addTo(map);map.attributionControl.setPrefix(false);setTiles();markerLayer=L.layerGroup().addTo(map);LXBrowse.fit();
+  map.on('moveend zoomend resize',queueRender);map.on('click',e=>{if(!e.originalEvent?.target?.closest('.leaflet-marker-icon'))closeDetail();});return true;}
+async function fetchJson(url){const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),22000);try{const response=await fetch(url,{signal:ctrl.signal,cache:'default'});if(!response.ok)throw Error('HTTP '+response.status);return await response.json();}finally{clearTimeout(timer);}}
+async function fallback(){const [a,b,c]=await Promise.all([fetchJson(OPEN+'/data/locations.json'),fetchJson(OPEN+'/data/places.json').catch(()=>[]),fetchJson(OPEN+'/data/categories.json').catch(()=>[])]);const rows=(Array.isArray(a)?a:a.items||[]).concat(Array.isArray(b)?b:b.items||[]);const categoryMap=new Map((Array.isArray(c)?c:Object.values(c||{})).map(v=>[v?.id||v?.kind||v?.key,v]));return rows.map((r,i)=>{const cat=categoryMap.get(r.kind);return{key:'open:'+textValue(r.id||i),name:r.name,category:r.kind||r.type,categoryName:cat?.name||r.type||titleCase(r.kind),group:cat?.group||'',x:Number(r.x)*32-16384,y:16384-Number(r.y)*32,area:r.district||r.area,note:r.description||r.note||'',source:'open-gta6-map',mapUrl:OPEN+'/?id='+encodeURIComponent(r.id||'')};}).filter(r=>Number.isFinite(r.x)&&Number.isFinite(r.y));}
+
+/* ---------- field notes: attach, add, name safes ---------- */
+function nearestIn(list,x,y,skip){let b=null,d=Infinity;for(const q of list){if(q===skip)continue;const dd=(q.x-x)**2+(q.y-y)**2;if(dd<d){d=dd;b=q}}return b?[b,Math.sqrt(d)]:[null,Infinity];}
+function addPoint(e,cat,xy,name,suffix){const [near]=nearestIn(points,xy[0],xy[1]);
+  const r={id:'lx:'+e.id+(suffix||''),name,category:cat[0],categoryName:cat[1],group:'',x:xy[0],y:xy[1],lat:-(16384-xy[1])/32,lng:(xy[0]+16384)/32,area:near?near.area:'',near:near?near.near:'',note:'',source:'field',mapUrl:'',pageUrl:''};
+  r.bucket=classify(r);r.areaName=r.area||r.near||e.a||'Area not supplied';r.ex=e;r.approx=!!e.ap;points.push(r);return r;}
+function enrich(){
+  landmarks=points.filter(p=>LANDCATS.has(p.category)&&!BADNAME.test(p.name));
+  const byName=new Map();for(const p of points){const k=p.category+'|'+p.name;if(!byName.has(k))byName.set(k,[]);byName.get(k).push(p);}
+  const safesByCode=new Map();
+  for(const p of points){const m=/code\s*(\d{3,8})/i.exec(p.note);if(m){p.codes=[[m[1],p.category==='safes'?'Safe':'Code']];if(!safesByCode.has(m[1]))safesByCode.set(m[1],[]);safesByCode.get(m[1]).push(p);}}
+  unplaced=[];
+  for(const e of FIELD){
+    e.buckets=[...new Set(e.c.map(c=>TAG[c][0]))];
+    let hosts=[];if(e.at){const list=byName.get(e.at)||[];hosts=e.all?list:list.slice(0,1);}
+    const codeHosts=[];
+    for(const [v] of (e.code||[]))for(const s of (safesByCode.get(v)||[])){if(s.ex)continue;if(e.xy&&Math.hypot(s.x-e.xy[0],s.y-e.xy[1])>1500)continue;codeHosts.push(s);}
+    for(const s of codeHosts){s.ex=e;s.name=e.n+' safe';s.approx=false;s.inferredLink=true;}
+    for(const h of hosts){h.ex=e;h.approx=!!e.ap;if(e.rename)h.name=e.rename;}
+    let anchor=hosts[0]||codeHosts[0]||null;
+    if(!anchor){if(e.xy)anchor=addPoint(e,NEWCAT[e.c[0]],e.xy,e.n);else{unplaced.push(e);continue;}}
+    if(e.wn&&anchor.category!=='unique-weapons')addPoint(e,NEWCAT.gun,[anchor.x,anchor.y],e.wn,':w');
+  }
+  for(const p of points){
+    if(p.category==='safes'&&!p.ex){const [lm,d]=nearestIn(landmarks,p.x,p.y);
+      if(lm&&d<=40)p.name='Safe · '+lm.name;else if(lm&&d<=150)p.name='Safe near '+lm.name;else p.name='Safe · '+(p.near||p.area||'unmarked spot');
+      if(lm&&d<=60&&(STORECATS.has(lm.category)||/fleeca|lombank|shorefront|bank/i.test(lm.name)))p.storeSafe=true;}
+    window.Estates?.attach(p);window.PinFilms?.attach(p);indexSearch(p);p.search+=' '+normalize((p.videoAlias||'')+' '+(p.estateAlias||''));}
+}
+function nearestLandmark(p){if(!landmarks.length)return null;let b=null,d=Infinity;for(const q of landmarks){if(q===p||q.name===p.name)continue;const dd=(q.x-p.x)**2+(q.y-p.y)**2;if(dd<d){d=dd;b=q}}return b?[b,Math.round(Math.sqrt(d))]:null;}
+
+async function loadData(){updateStatus('Loading Leonida','Connecting to the published location database. All marker coordinates come from the data feed.');
+  try{let raw,meta;try{meta=await fetchJson(DATA);raw=Array.isArray(meta)?meta:meta.items||meta.places||[];if(!raw.length)throw Error('Empty primary dataset');datasetName='GTA6Help';datasetDate=meta.updated||'';}
+    catch(primaryError){raw=await fallback();datasetName='Open GTA 6 Map';datasetDate='Fallback dataset';if(!raw.length)throw Error('No locations returned');}
+    const seen=new Set();points=raw.map(toPoint).filter(p=>p&&!seen.has(p.id)&&seen.add(p.id));if(!points.length)throw Error('No valid coordinates');
+    enrich();
+    for(const p of points)p.chapterInfo=chapterInfo(p);
+    for(const e of unplaced)e.chapterInfo=chapterInfo({ex:e});
+    byId=new Map(points.map(p=>[p.id,p]));cats=new Map();
+    for(const p of points){if(!cats.has(p.category))cats.set(p.category,{id:p.category,name:p.categoryName,bucket:p.bucket,count:0});cats.get(p.category).count++;}
+    areas=[...new Set(points.map(p=>p.area||p.near).filter(Boolean))].sort((a,b)=>a.localeCompare(b));hasDataset=true;
+    $('total-header').textContent=format(points.length);$('codes-header').textContent=format(codeRows().length);
+    $('dataset-date').textContent=datasetName+(datasetDate?' · '+datasetDate:'')+' · field notes 2026-12-03 · videos 2026-12-15';
+    buildAreas();window.PinFilms?.updateCount();LXBrowse.restore();const videos=!LXSlots.guard&&new URL(location.href).searchParams.get('videos');if(videos){setPreset('videos');window.PinFilms?.choose(videos);switchTab('results');openSidebar();}window.dispatchEvent(new Event('atlasdataready'));updateProgress();updateChapterControls();hideStatus();
+    const initial=new URL(location.href).searchParams.get('place');if(initial&&byId.has(initial)){const p=byId.get(initial);if(chapterAllowed(p))selectPoint(p,true);else toast('Linked location is hidden by your chapter filter. Select All chapters to see it.');}queueRender();
+  }catch(e){console.error(e);updateStatus('Location data could not load','The live data feed is unavailable from this browser. Make sure you are online, then retry. No guessed markers have been added.',true);$('groups').replaceChildren(make('div','empty-list','Data unavailable. Retry to load categories.'));}}
+function buildAreas(){const el=$('region-select');el.replaceChildren(new Option('All Leonida',''));for(const a of areas)el.add(new Option(a,a));if(region&&areas.includes(region))el.value=region;}
+function setPreset(id){LXBrowse.preset(id)}
+function manual(){LXBrowse.manual()}
+function buildGroups(){
+  const root=$('groups'), focus=document.activeElement?.dataset?.filterKey;
+  const scroll=$('filter-panel').scrollTop;
+  root.replaceChildren();for(const g of GROUPS){const groupCats=[...cats.values()].filter(c=>c.bucket===g.id).sort((a,b)=>a.name.localeCompare(b.name));if(!groupCats.length)continue;
+  const wrapper=make('div','group'),head=make('div','group-title'),chk=make('input');chk.type='checkbox';chk.dataset.filterKey='g-'+g.id;chk.setAttribute('aria-label','Toggle '+g.name);const chosen=groupCats.filter(c=>enabled.has(c.id)).length;chk.checked=chosen===groupCats.length;chk.indeterminate=chosen>0&&chosen<groupCats.length;
+  chk.addEventListener('change',()=>{manual();for(const c of groupCats)chk.checked?enabled.add(c.id):enabled.delete(c.id);buildGroups();queueRender();});
+  const expand=button('',()=>{expanded.has(g.id)?expanded.delete(g.id):expanded.add(g.id);buildGroups();});expand.append(dot(g.color),make('span','group-name',g.name),make('span','count',format(groupCats.reduce((n,c)=>n+c.count,0))),make('span','chev',expanded.has(g.id)?'▾':'▸'));expand.dataset.filterKey='t-'+g.id;expand.setAttribute('aria-expanded',String(expanded.has(g.id)));
+  head.append(chk,expand);wrapper.append(head);
+  if(expanded.has(g.id)){const list=make('div','group-list');for(const c of groupCats){const row=make('label','cat'),input=make('input');input.type='checkbox';input.dataset.filterKey='c-'+c.id;input.setAttribute('aria-label',c.name);input.checked=enabled.has(c.id);input.addEventListener('change',()=>{manual();input.checked?enabled.add(c.id):enabled.delete(c.id);buildGroups();queueRender();});
+    const nm=make('span','',c.name);row.append(input,nm,make('span','count',format(c.count)));list.append(row);}wrapper.append(list);}
+  root.append(wrapper);}
+  if(focus)Array.from(root.querySelectorAll('[data-filter-key]')).find(el=>el.dataset.filterKey===focus)?.focus({preventScroll:true});
+  $('filter-panel').scrollTop=scroll;
+  LXBrowse.selection();
+}
+function queryWords(){return normalize($('search').value).trim().split(/\s+/).filter(Boolean);}
+// Category membership is strict. Matching field notes never enable another category.
+// The results list can search the full atlas while the map remains empty.
+function activePoints(forList=false){
+  const tracked=window.LXTracker?.visible();
+  if(tracked)return tracked;
+  const q=queryWords(),hide=$('hide-found').checked,notes=$('only-notes').checked;
+  const tour=LXBrowse.tour();
+  if(tour)return tour.pins.filter(p=>chapterAllowed(p));
+  const searchOnly=forList&&q.length&&!enabled.size&&!preset;
+  if(!searchOnly&&!enabled.size)return [];
+  return points.filter(p=>(searchOnly||enabled.has(p.category))&&chapterAllowed(p)
+    &&!(p.redirect&&chapterAllowed(byId.get(p.redirect))&&!q.length&&preset!=='saved')
+    &&(preset!=='saved'||window.LXField?.has(p.id))&&(preset!=='videos'||window.PinFilms?.allows(p))
+    &&(!hide||!found.has(p.id))&&(!notes||p.ex||p.estate)
+    &&(!region||p.area===region||p.near===region)
+    &&q.every(w=>p.search.includes(w)));
+}
+function queueRender(){if(!hasDataset||renderQueued)return;renderQueued=true;requestAnimationFrame(()=>{renderQueued=false;renderMap();});}
+function pinColor(p){return GROUP[p.ex&&!p.ex.buckets.includes(p.bucket)?p.ex.buckets[0]:p.bucket].color;}
+function renderMap(){if(!map||!hasDataset)return;filtered=activePoints();const bounds=map.getBounds().pad(.08),visible=filtered.filter(p=>bounds.contains([p.lat,p.lng]));markerLayer.clearLayers();
+  const zoom=map.getZoom(),grid=zoom<1?88:zoom<2?68:zoom<3.5?50:zoom<5?36:zoom<6?26:18;const cells=new Map();
+  for(const p of visible){if(selected===p&&highlight)continue;const s=map.latLngToContainerPoint([p.lat,p.lng]);const key=Math.floor(s.x/grid)+':'+Math.floor(s.y/grid);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(p);}
+  for(const cell of cells.values()){
+    if(cell.length===1){const p=cell[0],isFound=found.has(p.id);const cls='pin-inner'+(window.LXTracker?.pinClass(p)||'')+(p.estateMain?' is-estate':'')+(p.film?' has-film':'')+(isFound?' found':'')+(p.ex?' ex':'')+(p.approx?' ap':'');
+      const icon=L.divIcon({className:'map-marker',html:`<div class="${cls}" style="--pin:${pinColor(p)}">${isFound?'✓':''}</div>`,iconSize:[19,19],iconAnchor:[9.5,9.5]});
+      const m=L.marker([p.lat,p.lng],{icon,keyboard:true,alt:p.name,title:p.name,riseOnHover:true,zIndexOffset:p.ex?500:0});
+      const code=(p.ex&&p.ex.code&&p.ex.code[0][0])||(p.codes&&p.codes[0][0]);
+      m.bindTooltip(make('span','',p.name+(code?' · '+code:'')+' · '+p.categoryName),{direction:'top',offset:[0,-10]});
+      m.on('click',e=>{L.DomEvent.stopPropagation(e);selectPoint(p,false);});m.addTo(markerLayer);}
+    else{const lat=cell.reduce((s,p)=>s+p.lat,0)/cell.length,lng=cell.reduce((s,p)=>s+p.lng,0)/cell.length,large=cell.length>=30,hasEx=cell.some(p=>p.ex);
+      const icon=L.divIcon({className:'map-marker',html:`<div class="cluster-inner${window.LXTracker?.mode()?' track-cluster':''}${large?' large':''}${hasEx?' ex':''}">${cell.length}</div>`,iconSize:[large?34:28,large?34:28],iconAnchor:[large?17:14,large?17:14]});
+      const m=L.marker([lat,lng],{icon,keyboard:true,alt:cell.length+' locations',title:cell.length+' locations'});
+      m.on('click',e=>{L.DomEvent.stopPropagation(e);if(zoom<7)map.setView([lat,lng],Math.min(7,zoom+1.5),{animate:true});else showCluster(cell);});m.addTo(markerLayer);}}
+  LXBrowse.summary(visible.length,filtered.length);
+  if(currentTab==='results'&&!$('sidebar').hidden&&!document.activeElement?.classList.contains('film-series'))updateResults();if(currentTab==='found')renderFound();if(currentTab==='codes')renderCodes();}
+function switchTab(tab){
+  currentTab=tab;LXBrowse.panel(tab);
+  if(tab==='results'){resultLimit=preset==='videos'?100:60;updateResults()}
+  if(tab==='found')renderFound();
+  if(tab==='codes')renderCodes();
+  if(tab==='intel')window.LXCompanion?.open();
+}
+function updateResults(){if(LXBrowse.overlap()){results=LXBrowse.overlap();renderResultList();return}const q=queryWords(),all=activePoints(true),center=map?map.getCenter():{lat:0,lng:0};const inView=map?map.getBounds():null;results=(LXBrowse.tour()||q.length||preset==='videos'||preset==='saved'||preset==='art35'||preset==='interiors')?all:all.filter(p=>!inView||inView.contains([p.lat,p.lng]));
+  results.sort((a,b)=>{if(preset==='interiors')return window.LXLoot?.rank(a.estate)-window.LXLoot?.rank(b.estate);if(!q.length&&preset==='videos'){const score=p=>({kingpin:1,pearl:2,blanc:3}[p.film?.place]||4)+(p.category==='safes'?0:.3);if(score(a)!==score(b))return score(a)-score(b);}if(q.length){const term=q.join(' '),rank=p=>{const n=normalize(p.name);return (n===term?0:n.startsWith(term)?1:n.includes(term)?2:3)-(p.ex?0.5:0)};const d=rank(a)-rank(b);if(d)return d;}return Math.hypot(a.lat-center.lat,a.lng-center.lng)-Math.hypot(b.lat-center.lat,b.lng-center.lng);});renderResultList();}
+function codeOf(p){return (p.ex&&p.ex.code&&p.ex.code[0][0])||(p.codes&&p.codes[0][0])||'';}
+function resultButton(p,showCode){const b=button('',()=>{selectPoint(p,true);closeSidebar();},'result');const lbl=make('span','result-label');if(preset==='interiors'&&p.estate){const o=Estates.bySlug.get(p.estate),v=o.items[window.LXLoot?.mapPick(p)??p.pick];lbl.append(make('b','',o.title+' · '+o.area),make('small','',v.name+' · '+(o.big&&v.spot==='cart'?o.value:v.price)));b.append(dot(pinColor(p)),lbl);return b}lbl.append(make('b','',(p.film?'▶  ':'')+p.name),make('small','',p.categoryName+' · '+p.areaName+' · '+chapterLabel(p)));b.append(dot(pinColor(p)),lbl);
+  const c=showCode!==false&&codeOf(p);if(c)b.append(make('code','',c));if(found.has(p.id))b.append(make('span','found-indicator','✓'));return b;}
+function renderResultList(){$('result-summary').textContent=format(results.length)+(preset==='art35'?' street art pins':preset==='interiors'?' mapped properties':preset==='videos'?(results.length===1?' pin with a walkthrough':' pins with walkthroughs'):preset==='saved'?(results.length===1?' favorite location':' favorite locations'):queryWords().length?' search matches':' locations in view');if(preset==='interiors')$('result-summary').append(button('Open guide',()=>window.LXLoot.home(),'open-guide'));if(preset==='videos')window.PinFilms?.filters($('result-summary'));const root=$('result-list');root.replaceChildren();
+  if(!enabled.size&&!preset&&!LXBrowse.tour()&&!window.LXTracker?.mode()){
+    if(!queryWords().length){
+      $('result-summary').textContent='Search by name, area or category.';
+      root.append(button('Choose pins in Filters',()=>LXBrowse.open('filters'),'linkbutton search-choose'));
+      $('load-more-wrap').classList.add('hidden');return;
+    }
+    $('result-summary').textContent=format(results.length)+(results.length===1?' match':' matches')+(results.length?' · Choose a place to see it on the map':'');
+  }
+  if(!results.length)root.append(make('div','empty-list',preset==='saved'?'Open a pin and tap ☆ Save to keep it here. Check your filters if a favorite is missing.':'No matches. Try another name or check your filters.'));else for(const p of results.slice(0,resultLimit))root.append(resultButton(p));$('load-more-wrap').classList.toggle('hidden',results.length<=resultLimit);}
+function codeRows(){const rows=points.filter(p=>codeOf(p)&&!p.id.endsWith(':w'));const ord=p=>(p.ex?0:1);return rows.sort((a,b)=>ord(a)-ord(b)||a.areaName.localeCompare(b.areaName)||a.name.localeCompare(b.name));}
+function renderCodes(){const q=queryWords(),rows=codeRows().filter(p=>chapterAllowed(p)&&(!$('hide-found').checked||!found.has(p.id))&&(!$('only-notes').checked||p.ex)&&(!region||p.area===region||p.near===region)&&(!q.length||q.every(w=>p.search.includes(w))));const root=$('codes-list');root.replaceChildren();
+  $('codes-summary').textContent=format(rows.length)+' codes on the map'+chapterHeading()+'. Gold codes have full directions. Store, pawn and bank codes can change per save.';
+  for(const p of rows){const b=button('',()=>{selectPoint(p,true);closeSidebar();},'result');const lbl=make('span','result-label');lbl.append(make('b','',p.name),make('small','',(p.ex&&p.ex.code?p.ex.code.map(c=>c[1]+' '+c[0]).join(' · '):p.categoryName)+' · '+p.areaName+' · '+chapterLabel(p)));
+    b.append(make('code','',codeOf(p)),lbl);if(found.has(p.id))b.append(make('span','found-indicator','✓'));root.append(b);}
+  const un=unplaced.filter(e=>chapterAllowed(e)&&e.code&&(!q.length||q.every(w=>normalize([e.n,e.a,e.l,e.code.join(' ')].join(' ')).includes(w))));
+  if(un.length){root.append(make('div','sub','Known codes, spot not pinned yet'));for(const e of un){const r=make('div','result');const lbl=make('span','result-label');lbl.append(make('b','',e.n),make('small','',[e.a,e.cl,e.l,chapterLabel(e)].filter(Boolean).join(' · ')));r.append(make('code','',e.code.map(c=>c[0]).join(' / ')),lbl);root.append(r);}}}
+function showCluster(cell){LXBrowse.cluster(cell);toast('Several spots overlap here. Pick one from the list.');}
+function sourceName(p){return({gtavimap:'GTAVIMap / jeanropke',gtadb:'GTADB community landmarks',gta6help:'GTA6Help (approximate placement)','open-gta6-map':'Open GTA 6 Map',field:'Leonida Explorer field notes'}[p.source]||p.source);}
+function selectPoint(p,zoom){if(!LXSlots.allowed(p)){toast('Hidden by spoiler protection.');return}LXBrowse.dismiss();selected=p;if(zoom)map.setView([p.lat,p.lng],Math.max(5.5,map.getZoom()),{animate:true});if(highlight)highlight.remove();highlight=L.marker([p.lat,p.lng],{title:p.name,alt:p.name,keyboard:false,interactive:false,zIndexOffset:2000,icon:L.divIcon({className:'atlas-selected',html:'<span></span>',iconSize:[32,39],iconAnchor:[16,38]})}).addTo(map);renderDetail();queueRender();}
+function closeDetail(){if(selected)queueRender();selected=null;if(highlight){highlight.remove();highlight=null;}$('detail').classList.add('hidden');}
+async function copyCode(v,b){try{await navigator.clipboard.writeText(v);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1400);}catch(e){toast('Code: '+v);}}
+function renderDetail(){if(!selected)return;const p=selected,e=p.ex,d=$('detail');d.replaceChildren();
+  const top=make('div','detail-top'),pills=make('div','pills');const lab=make('span','pill',p.categoryName);pills.append(lab);
+  if(e){pills.append(make('span','pill fn','Field notes'));for(const c of e.c)pills.append(make('span','pill',TAG[c][1]));if(e.late)pills.append(make('span','pill late','Late story'));}
+  pills.append(make('span','pill chapter-pill',chapterLabel(p)));const exit=button('×',closeDetail);exit.setAttribute('aria-label','Close location');top.append(pills,exit);d.append(top);
+  const h=make('h3','',e&&p.source==='field'&&!p.id.endsWith(':w')?e.n:p.name);d.append(h);
+  if(p.id.endsWith(':w'))d.append(make('div','detail-area','Unique weapon at '+e.n+' · '+(e.a||p.areaName)));else d.append(make('div','detail-area',e&&e.a?e.a:p.areaName));
+  const codes=e&&e.code?e.code:(p.codes||[]);
+  if(codes.length){const box=make('div','codes');for(const [v,l] of codes){const c=make('div','code');const bt=make('button','','Copy');bt.type='button';bt.addEventListener('click',()=>copyCode(v,bt));c.append(make('b','',v),make('span','',l),bt);box.append(c);}d.append(box);}
+  if(e){const dl=make('dl');for(const [k,v] of [['Reported directions',e.w],['Code clue',e.cl],['Loot',e.l],['Unique weapon',p.id.endsWith(':w')?'':e.wn],['When',e.wh],['Tip',e.t]])if(v){dl.append(make('dt','',k),make('dd','',v));}d.append(dl);
+    d.append(make('div','flag '+(e.v>1?'ok':'one'),e.v>1?'Existing field notes report agreement between multiple guides; not independently reverified.':'Single report so far. Double-check it in game.'));
+    if(p.approx)d.append(make('div','flag ap','This pin marks the area only. Use "Where exactly" to find the spot.'));}
+  else if(p.note&&!/^code\s*\d+$/i.test(p.note.trim()))d.append(make('div','note',p.note));
+  else if(!codes.length)d.append(make('div','note empty','No directions in the source for this marker yet.'));
+  if(p.storeSafe)d.append(make('div','flag warn','Bank and store safe codes can change from save to save. This is the code one player saw. If it fails, check the office computer or ask the staff.'));
+  else if(p.codes&&!e)d.append(make('div','flag one','Code from the community feed (one playthrough).'));
+  const lm=nearestLandmark(p),meta=make('div','meta');
+  if(lm)meta.append(make('div','','Nearest landmark: '+lm[0].name+' · '+lm[1]+' m'));
+  meta.append(make('div','',`Game coordinates: X ${Math.round(p.x)}, Y ${Math.round(p.y)}`),make('div','','Source: '+sourceName(p)+(e&&p.source!=='field'?' + Leonida Explorer field notes':'')));if(p.chapterInfo){meta.append(make('div','',p.chapterInfo.reason));const ref=link('Chapter reference',p.chapterInfo.url);if(ref)meta.append(ref);}d.append(meta);
+  const actions=make('div','details-buttons');const isFound=found.has(p.id);actions.append(button(isFound?'✓ Discovered · undo':'Mark discovered',()=>toggleFound(p),isFound?'':'primary'),button('Next nearby',()=>nextNearby(p)));d.append(actions);
+  const links=make('div','detail-links');const sl=link('Open source pin',p.mapUrl),pl=link('More source details',p.pageUrl);if(sl)links.append(sl);if(pl)links.append(pl);links.append(button('Copy location link',()=>copyLocation(p),'linkbutton'));d.append(links);
+  window.PinFilms?.decorate(p,d);d.classList.remove('hidden');d.scrollTop=0;}
+function nextNearby(p){let best=null,distance=Infinity;for(const o of window.LXTracker?.visible()||points){if(o.id===p.id||o.category!==p.category||found.has(o.id)||!chapterAllowed(o))continue;const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<distance){distance=d;best=o;}}if(best){selectPoint(best,true);toast('Next '+best.categoryName+' · '+Math.round(distance)+' m away');}else toast('No other undiscovered locations in this category and chapter selection.');}
+async function copyLocation(p){const url=new URL(location.href);for(const k of ['street','videos','view','route','plan','sync','saved','completion','hub','loot','spot','camera','light'])url.searchParams.delete(k);url.searchParams.set('place',p.id);try{await navigator.clipboard.writeText(url.href);toast('Location link copied');}catch(e){toast(url.href);}}
+function saveProgress(){window.LXConnect?.schedule();try{LXSlots.store.setItem(STORAGE,JSON.stringify([...found]));}catch(e){toast('Browser storage unavailable; export your progress.');}}
+function toggleFound(p){found.has(p.id)?found.delete(p.id):found.add(p.id);saveProgress();updateProgress();renderDetail();queueRender();toast(found.has(p.id)?'Discovery saved':'Discovery removed');}
+function updateProgress(){window.LXTracker?.changed();const n=points.filter(p=>found.has(p.id)).length;$('progress-text').textContent=format(n)+' / '+format(points.length);$('progress-bar').style.width=(points.length?100*n/points.length:0)+'%';if(currentTab==='found')renderFound();}
+function renderFound(){const root=$('found-list'),list=points.filter(p=>found.has(p.id)&&chapterAllowed(p));root.replaceChildren();if(!list.length)root.append(make('div','empty-list','No discoveries in this chapter selection yet. Choose All chapters to see all saved discoveries.'));else for(const p of list.slice(0,300))root.append(resultButton(p));}
+function openSidebar(){LXBrowse.reveal()}
+function closeSidebar(){LXBrowse.dismiss()}
+function fullMap(){window.LXTracker?.end();closeDetail();LXBrowse.fit();queueRender()}
+$('load-more').onclick=()=>{resultLimit+=60;renderResultList()};
+$('reset-map').onclick=()=>{if(map)fullMap()};
+$('retry').onclick=()=>{if(map)loadData();else location.reload()};
+$('open-credits').onclick=()=>$('credits').showModal();$('close-credits').onclick=()=>$('credits').close();
+$('export-progress').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,found:[...found]},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=make('a');a.href=url;a.download='leonida-explorer-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('import-progress').onclick=()=>$('import-file').click();
+$('import-file').onchange=async()=>{try{const f=$('import-file').files[0];if(!f)return;const d=JSON.parse(await f.text());if(!Array.isArray(d.found)||d.found.some(x=>typeof x!=='string'))throw Error();for(const id of d.found)found.add(id);saveProgress();updateProgress();queueRender();toast('Progress imported');}catch(e){toast('Invalid progress file');}$('import-file').value='';};
+$('clear-progress').onclick=()=>{if(confirm('Clear map discoveries in this playthrough?')){found.clear();saveProgress();updateProgress();renderDetail();queueRender();}};
+</script>
+<script src="/browse.js?v=5.9.map1"></script>
+<script>
+restoreChapter();for(const id of ['chapter-select','chapter-scope','include-unknown'])$(id).addEventListener('change',changeChapter);
+if(initMap()){LXBrowse.mount();loadData()}
+</script>
+<script src="/city.js?v=5.9.map1"></script>
+<script src="/extras.js?v=5.9.map1"></script>
+<script src="/core.js?v=5.9.0"></script>
+<script src="/companion.js?v=5.9.map1"></script>
+<script src="/walk.js?v=5.9.0"></script>
+<script src="/field.js?v=5.9.map1"></script>
+<script src="/hotspots.js?v=5.9.0"></script>
+<script src="/cutaway.js?v=5.9.0"></script>
+<script src="/studio.js?v=5.9.0"></script>
+<script src="/estates.js?v=5.9.map1"></script>
+<script src="/connect.js?v=5.9.0"></script>
+<script src="/tracker.js?v=5.9.0"></script>
+<script src="/packs.js?v=5.9.0b"></script>
+<link rel="stylesheet" href="/expedition.css?v=5.9.0">
+<script src="/expedition.js?v=5.9.0"></script>
+<script src="/review.js?v=5.9.0"></script>
+<link rel="stylesheet" href="/play.css?v=5.9.0">
+<script src="/qr.js?v=5.9.0"></script>
+<script src="/play.js?v=5.9.map1"></script>
+<script src="/hub.js?v=5.9.map2"></script>
+</body>
+</html>

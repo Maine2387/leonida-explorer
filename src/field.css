@@ -1,0 +1,55 @@
+#nav33{font-size:12px;letter-spacing:.02em;color:#a5f9dd;border:1px solid #46736e;background:#153337}
+#nav33:hover{background:#245358}
+#fav-preset{color:#fbd59f}#fav-preset.active{color:#102635}
+.film-series{display:block;width:100%;margin:8px 0 0;text-transform:none;letter-spacing:0}
+.field-tools,.plan-tabs,.route-controls,.route-quick,.field-head{display:flex;align-items:center;gap:7px}
+.field-tools{margin:8px 0 12px}
+.field-tools button,.route-controls button,.route-quick button,.suggest-film button,.sync-card button,.plan-tabs button{background:#213849;font-size:12px;color:#e2eef8;border:1px solid #395568;padding:9px 11px;font-weight:650;flex:1;white-space:nowrap}
+.field-tools button:hover,.route-quick button:hover,.plan-tabs button:hover,.route-controls button:hover{border-color:#77cec4}
+.field-tools .field-go,.field-modal .primary,.route-controls .primary,.sync-card .primary{border-color:transparent;background:var(--accent);color:#082820}
+.field-tools button[aria-pressed=true]{background:#503f26;border-color:#86663e;color:#ffdf9d}
+.field-modal{color:var(--text);border-radius:19px;box-shadow:0 25px 85px #020d19ba;border:1px solid #416476;background:linear-gradient(155deg,#1b3646 0%,#112231 48%);width:min(440px,calc(100vw - 24px));max-height:93dvh;padding:20px;overflow-y:auto;overscroll-behavior:contain;margin:auto}
+.field-modal::backdrop{background:#050e19a3;backdrop-filter:blur(4px)}
+.field-head{justify-content:space-between;gap:15px}
+.field-head .eyebrow{color:#82e8ca;font-size:10px;margin-bottom:5px}.field-head h2{font-size:23px}
+.field-head .field-close{padding:5px 10px;background:#203847;font-size:18px}
+.plan-tabs{margin:16px 0 11px}.plan-tabs button[aria-pressed=true]{background:#275755;color:#abffdc;border-color:#6dc9ad}
+.diagram{border-radius:11px;border:1px solid #344e5d;background-color:#0e1b28;background-image:linear-gradient(#37535430 1px,transparent 1px),linear-gradient(90deg,#37535430 1px,transparent 1px);background-size:16px 16px}
+.diagram svg{display:block;width:100%}.diagram rect[role=button]:hover,.diagram rect:focus{stroke:#ffeeae;stroke-width:2;outline:none}
+.plan-caption{margin:15px 0 0;padding:0 8px 0 13px;border-left:3px solid #ffca83;line-height:1.5}.plan-caption b{color:#ffe1a7;font-size:14px}.plan-caption p{font-size:13px;color:#d6e2e7}
+.plan-modal .hint,.route-form .hint{line-height:1.55;color:#b4c6d0;font-size:12px}
+.route-form{display:grid;gap:12px;margin-top:20px}.route-form .lx-input,.sync-card .lx-input{display:block;width:100%;height:auto;padding:11px;border-radius:9px;min-width:0;font-size:16px}
+.route-form .lx-label,.sync-card .lx-label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;font-weight:650;color:#bad0dc}
+.route-form .primary{padding:13px}.route-form .primary:disabled{opacity:.48}
+.route-quick{flex-wrap:wrap;gap:5px}.route-quick button{font-size:11px;padding:8px}.matches{max-height:22dvh;overflow-y:auto;border-radius:10px}
+.matches button{display:grid;gap:3px;text-align:left;width:100%;font-size:13px;border:0;background:#213746;margin-top:2px}.matches button:hover{background:#325168}
+.matches button small,.matches .hint{color:#acbfcd}.matches .hint{margin:5px 0}
+.routed .mobile-panel,.routed .detail:not(.hidden)~.route-hud{display:none}
+.route-letter{display:grid;place-items:center;font-size:14px;color:#0b2530;font-weight:900;background:#70edd1;border-radius:50%;border:3px solid #102531;box-shadow:0 0 0 2px #fff9,0 6px 11px #07172255}
+.letter-B{background:#ffcf82}.route-hud{width:min(405px,calc(100% - 20px));position:absolute;bottom:28px;left:50%;transform:translateX(-50%);z-index:705;background:#0c1d2cf7;color:#edf2f6;backdrop-filter:blur(15px);padding:14px 16px;border-radius:15px;border:1px solid #516876;box-shadow:0px 10px 38px #17212c52;display:grid;gap:9px}
+.route-hud strong{font-size:17px;letter-spacing:-.4px;color:#9af8da}.route-hud small{font-size:11px;color:#f2d59f;display:block;margin-top:2px}
+.route-hud .field-close{color:#ffcaaf;font-weight:600;font-size:12px}.route-title{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.route-title b{max-width:48%;font-size:13px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.route-title span{color:#8debd0}
+.suggest-film{padding:7px 0}.suggest-film summary{color:#86dac6;font-size:11px}.suggest-film button{margin-top:6px;padding:7px 11px}.sync-card{display:grid;gap:10px}
+.sync-card .lx-actions{margin-top:0;display:flex;flex-wrap:wrap}.sync-card .lx-actions button{white-space:normal;flex:1;padding:8px 4px;font-size:11px}.sync-card .linkbutton{color:#ffb5a2}.sync-card .hint{font-size:12px}.sync-msg{padding:8px 10px;font-size:12px;line-height:1.4;background:#204944;border-radius:6px}
+#intel-panel:has(#sync-page) .lx-head>p,#intel-panel:has(#sync-page) .lx-head>h2{display:none}
+@media(max-width:640px){
+ .brandname{font-size:14px}.brand{gap:7px}#nav33{padding:7px 8px;font-size:11px}
+ .field-tools button,.route-controls button,.plan-tabs button{padding:9px 7px;font-size:12px}
+ .field-modal{padding:16px}.route-hud{bottom:max(24px,env(safe-area-inset-bottom));padding:12px}
+ .sidebar-head{padding:12px}.sidebar-head>h2,.sidebar-head>.eyebrow,.sidebar-head>.hint{display:none}
+ .search{margin-top:0}.presets{margin-top:9px}.presets button{padding:7px 9px}.sidebar-footer{font-size:10px}
+}
+@media(max-width:380px){.header{padding:8px}.brandmark{display:none}.header-right{gap:4px}.brandname{font-size:13px}.field-tools button{padding:8px 4px;font-size:11px}.route-controls{gap:4px}.route-controls button{font-size:11px}}
+@media(max-height:580px){.sidebar{overflow-y:auto}.sidebar .scroll{overflow:visible;min-height:max-content}.sidebar-head>.hint,.sidebar-head>h2,.sidebar-head>.eyebrow{display:none}.sidebar-head{padding:9px}.search{margin:0}.route-hud{bottom:16px;padding:9px 12px;gap:4px}}
+
+.map-area.routed #map .leaflet-control-zoom{margin-bottom:170px}
+.routed:has(.detail:not(.hidden)) #map .leaflet-control-zoom{visibility:hidden}
+@media(max-width:640px){
+ .route-hud{z-index:711;padding:11px 12px}
+ .map-area.routed .route-title b{white-space:normal;line-height:1.3;overflow-wrap:anywhere}
+ .map-area.routed #map .leaflet-control-zoom{margin-bottom:187px}
+ .routed .route-controls button{min-height:37px}
+ .routed .map-summary .count{font-size:10px}
+}
+@media(max-height:520px){.map-area.routed #map .leaflet-control-zoom{visibility:hidden}}
