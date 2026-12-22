@@ -429,7 +429,7 @@ const ITEMS=[
  l:'Green Maibatsu \'97 Penumbra FF. Very fast, but fragile.',t:'Register it at Pay \'n\' Spray or with Moses to keep it.',v:2},
 {id:'emerus',rg:'vc',c:['car'],x:1108,y:924,p:'a',n:'Royal Ruby Emerus',a:'Mansion off Neptune Circle, Vespucci Island',
  w:'Small garage. Armed guards watch the front gate, so go round the side and hop the hedge.',l:'Royal Ruby Truffade Emerus, resells for about $33,000. A Grotti Itali RSX is also on Vespucci.',v:1},
-{id:'goldsuv',rg:'vc',c:['car'],x:1092,y:954,p:'a',n:'Solid gold SUV',a:'Bottom-center of Casanova Island',
+{id:'goldsuv',rg:'vc',c:['car'],x:1092,y:954,p:'a',n:'Solid gold SUV',a:'South side of Casanova Island, Rialto Islands',
  w:'House garage.',l:'Solid gold Pegassi SUV ("CASH TALKS"). A matching gold supercar spawns by the beach at the Crimson Palms condos.',v:1},
 {id:'starfish',rg:'vc',c:['car'],x:1084,y:893,p:'r',n:'Starfish Island mansions',a:'Starfish Island',
  l:'Andrew Node\'s Thrax · Dante\'s Vitello (Dante Fresh\'s mansion) · Fatstaks Dubsta · Big Cat Furia · Burnished Alvino · Buckingham Jubilee',v:1},
@@ -520,11 +520,11 @@ const ITEMS=[
 {id:'richardson',rg:'none',c:['safe'],n:'Richardson Jewelry & Diamonds',a:'Yasmani\'s jewelry jobs, Chapter 3',code:[['6815','Safe']],cl:'The clerk gives it up.',l:'Diamond ring',wh:'Story',v:2},
 {id:'donovan',rg:'none',c:['safe'],n:'Donovan Banks & Co.',a:'Yasmani\'s jewelry jobs, Chapter 3',code:[['0104','Safe']],cl:'Job card, and a sticky note in the office.',l:'Amethyst necklace',wh:'Story',v:2},
 {id:'frampton',rg:'none',c:['safe'],n:'Frampton Islands bunker',a:'Frampton Islands',code:[['3612','Door']],l:'Door opens on a "Water Analysis and Testing" sign',v:1,late:1},
-{id:'gabriella',rg:'none',c:['safe','cash'],n:'Gabriella sunken ship',a:'Underwater wreck',code:[['0521','Bridge safe']],cl:'"05" by the door, "21" on the cargo hold wall.',l:'Cash · Bancroft\'s Bracelet',v:1,late:1},
+{id:'gabriella',rg:'none',c:['safe','cash'],n:'Gabriella sunken ship',a:'Leonida Bay, southwest of Watson Bay (underwater)',code:[['0521','Bridge safe']],cl:'"05" by the door, "21" on the cargo hold wall.',l:'Cash · Bancroft\'s Bracelet',v:1,late:1},
 {id:'emerald',rg:'none',c:['safe','cash'],n:'Deserted house',a:'Emerald Springs',code:[['23554','Safe']],cl:'Written on the outhouse roof.',l:'Cash · a rare collectible card',v:1},
 {id:'redapple',rg:'none',c:['safe','car'],n:'Red Apple Orchard garage',a:'Red Apple Orchard',code:[['360782','Garage']],cl:'ManlyGaze magazine, Issue 36 (July 1982).',l:'Declasse Applesauce Bobcat',v:1,late:1},
 {id:'tallaloko',rg:'none',c:['safe','gun','car'],n:'Tallaloko Resort',a:'Evergreen Cabin',code:[['7304','Cabin keypad']],cl:'Symbol puzzle at the resort.',l:'Tallaloko Knife · jewelry box · a one-off Pegassi Tempesta at the resort',v:1},
-{id:'labfees',rg:'none',c:['safe'],n:'Lab Fees acid lab',a:'Back-room door',code:[['0420','Door']],cl:'Sticky note on the shop notepad.',wh:'Story',v:1},
+{id:'labfees',rg:'none',c:['safe'],n:'Lab Fees acid lab',a:'Moonstone Boutique, Key Lento · back-room door',code:[['0420','Door']],cl:'Sticky note on the shop notepad.',wh:'Story',v:1},
 {id:'pete',rg:'none',c:['safe'],n:'Pete\'s plane (recovery)',a:'Plane recovery job',code:[['3718','Keypad']],cl:'Shows up in your Notes.',wh:'Story',v:1},
 {id:'pawnstash',rg:'none',c:['safe'],n:'Pawn stash',a:'Location not given',code:[['3681','Stash']],v:1},
 {id:'donnie',rg:'none',c:['gun'],n:'Donnie\'s H&L .38',a:'Mission "Don Gone", Chapter 1',w:'Open the trunk of Donnie\'s Dinka Blista before you get rid of the car.',l:'Donnie\'s H&L .38 revolver (unique)',t:'Missable. Destroy the car first and it\'s gone for that playthrough.',v:1}
@@ -590,7 +590,8 @@ cottonmouth:{xy:[-3500,-4810],ap:1},
 skunkape:{at:'easter-eggs|Skunk Ape: Cottonmouth Lake Trail',xy:[-4008,-3500]},
 kingfishers:{at:'illegal-operations|Kingfishers: Fishing Shacks',xy:[-4505,-4432],wn:'Kingfishers W-22'},
 sunriserv:{at:'illegal-operations|Kingfishers: Sunrise RV Park',xy:[-3479,-4494]},
-blacksite:{wn:'Cold War 556'},
+blacksite:{at:'hidden-packages|Secret Bunker (tank)',rename:'IAA Black Site hatch',a:'Pine woods west of Big Pine · North Mariana County',wn:'Cold War 556'},
+alien:{xy:[-2776,-4421],ap:1,a:'Near Southpoint Airfield, west of the road north from Key Lento',t:'Pinned at Southpoint Airfield, the closest landmark. Look for the tall radio tower.'},
 jason:{at:"safehouses|Jason's House",xy:[-2352,-5530]},
 threesheets:{at:'liquor-stores|Three Sheets Liquor',xy:[-2476,-5972]},
 kltower:{xy:[-2650,-6030],ap:1},ruiner:{xy:[-2300,-5528],ap:1},
@@ -644,7 +645,7 @@ function classify(p){const c=normalize(p.category+' '+p.categoryName),g=normaliz
 function toPoint(p,i){if(!p||p.x===null||p.y===null||p.x===undefined||p.y===undefined)return null;const x=Number(p.x),y=Number(p.y);if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>16384||Math.abs(y)>16384)return null;
   const r={id:textValue(p.key||p.id||'point-'+i),name:textValue(p.name||p.categoryName||'Unnamed location'),category:textValue(p.category||'other'),categoryName:textValue(p.categoryName||titleCase(p.category||'Other')),group:textValue(p.group),x,y,lat:-(16384-y)/32,lng:(x+16384)/32,area:textValue(p.area),near:textValue(p.near),note:textValue(p.note),source:textValue(p.source||'community'),mapUrl:textValue(p.mapUrl),pageUrl:textValue(p.pageUrl)};
   r.bucket=classify(r);r.areaName=r.area||r.near||'Area not supplied';return r;}
-function indexSearch(p){const e=p.ex;p.search=normalize([p.name,p.category,p.categoryName,p.area,p.near,p.note,GROUP[p.bucket].name,p.landmark&&p.landmark.name,(p.codes||[]).map(c=>c.join(' ')).join(' '),e&&[e.n,e.a,e.w,e.cl,e.l,e.wh,e.t,e.wn].join(' ')].join(' '));}
+function indexSearch(p){const e=p.ex;p.search=normalize([p.name,p.category,p.categoryName,p.area,p.near,p.note,GROUP[p.bucket].name,p.landmark&&p.landmark.name,(p.codes||[]).map(c=>c.join(' ')).join(' '),e&&[e.n,e.a,e.w,e.cl,e.l,e.wh,e.t,e.wn,(e.code||[]).map(c=>c.join(' ')).join(' ')].join(' ')].join(' '));}
 function safeUrl(u){try{const a=new URL(u);return a.protocol==='https:'?a.href:''}catch(e){return ''}}
 function make(tag,cls,txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;}
 function button(label,fn,cls){const b=make('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;}
@@ -677,8 +678,8 @@ function enrich(){
     let hosts=[];if(e.at){const list=byName.get(e.at)||[];hosts=e.all?list:list.slice(0,1);}
     const codeHosts=[];
     for(const [v] of (e.code||[]))for(const s of (safesByCode.get(v)||[])){if(s.ex)continue;if(e.xy&&Math.hypot(s.x-e.xy[0],s.y-e.xy[1])>1500)continue;codeHosts.push(s);}
-    for(const s of codeHosts){s.ex=e;s.name=e.n+' safe';s.approx=false;s.inferredLink=true;}
-    for(const h of hosts){h.ex=e;h.approx=!!e.ap;if(e.rename)h.name=e.rename;}
+    for(const s of codeHosts){s.ex=e;if(!s.area&&!s.near&&e.a)s.areaName=e.a;s.name=e.n+' safe';s.approx=false;s.inferredLink=true;}
+    for(const h of hosts){h.ex=e;if(!h.area&&!h.near&&e.a)h.areaName=e.a;h.approx=!!e.ap;if(e.rename)h.name=e.rename;}
     let anchor=hosts[0]||codeHosts[0]||null;
     if(!anchor){if(e.xy)anchor=addPoint(e,NEWCAT[e.c[0]],e.xy,e.n);else{unplaced.push(e);continue;}}
     if(e.wn&&anchor.category!=='unique-weapons')addPoint(e,NEWCAT.gun,[anchor.x,anchor.y],e.wn,':w');
@@ -769,10 +770,12 @@ function switchTab(tab){
 }
 function updateResults(){if(LXBrowse.overlap()){results=LXBrowse.overlap();renderResultList();return}const q=queryWords(),all=activePoints(true),center=map?map.getCenter():{lat:0,lng:0};const inView=map?map.getBounds():null;results=(LXBrowse.tour()||q.length||preset==='videos'||preset==='saved'||preset==='art35'||preset==='interiors')?all:all.filter(p=>!inView||inView.contains([p.lat,p.lng]));
   results.sort((a,b)=>{if(preset==='interiors')return window.LXLoot?.rank(a.estate)-window.LXLoot?.rank(b.estate);if(!q.length&&preset==='videos'){const score=p=>({kingpin:1,pearl:2,blanc:3}[p.film?.place]||4)+(p.category==='safes'?0:.3);if(score(a)!==score(b))return score(a)-score(b);}if(q.length){const term=q.join(' '),rank=p=>{const n=normalize(p.name);return (n===term?0:n.startsWith(term)?1:n.includes(term)?2:3)-(p.ex?0.5:0)};const d=rank(a)-rank(b);if(d)return d;}return Math.hypot(a.lat-center.lat,a.lng-center.lng)-Math.hypot(b.lat-center.lat,b.lng-center.lng);});renderResultList();}
+// A place can hold several codes. Show the one that was searched for.
+function codeFor(p,q){return [...(p.ex&&p.ex.code||[]),...(p.codes||[])].map(c=>c[0]).find(v=>q.some(w=>normalize(v).includes(w)))||codeOf(p);}
 function codeOf(p){return (p.ex&&p.ex.code&&p.ex.code[0][0])||(p.codes&&p.codes[0][0])||'';}
 function resultButton(p,showCode){const b=button('',()=>{selectPoint(p,true);closeSidebar();},'result');const lbl=make('span','result-label');if(preset==='interiors'&&p.estate){const o=Estates.bySlug.get(p.estate),v=o.items[window.LXLoot?.mapPick(p)??p.pick];lbl.append(make('b','',o.title+' · '+o.area),make('small','',v.name+' · '+(o.big&&v.spot==='cart'?o.value:v.price)));b.append(dot(pinColor(p)),lbl);return b}lbl.append(make('b','',(p.film?'▶  ':'')+p.name),make('small','',p.categoryName+' · '+p.areaName+' · '+chapterLabel(p)));b.append(dot(pinColor(p)),lbl);
-  const c=showCode!==false&&codeOf(p);if(c)b.append(make('code','',c));if(found.has(p.id))b.append(make('span','found-indicator','✓'));return b;}
-function renderResultList(){$('result-summary').textContent=format(results.length)+(preset==='art35'?' street art pins':preset==='interiors'?' mapped properties':preset==='videos'?(results.length===1?' pin with a walkthrough':' pins with walkthroughs'):preset==='saved'?(results.length===1?' favorite location':' favorite locations'):queryWords().length?' search matches':' locations in view');if(preset==='interiors')$('result-summary').append(button('Open guide',()=>window.LXLoot.home(),'open-guide'));if(preset==='videos')window.PinFilms?.filters($('result-summary'));const root=$('result-list');root.replaceChildren();
+  const c=showCode!==false&&codeFor(p,queryWords());if(c)b.append(make('code','',c));if(found.has(p.id))b.append(make('span','found-indicator','✓'));return b;}
+function renderResultList(){$('result-summary').textContent=format(results.length)+(preset==='art35'?' street art pins':preset==='interiors'?' mapped properties':preset==='videos'?(results.length===1?' pin with a walkthrough':' pins with walkthroughs'):preset==='saved'?(results.length===1?' favorite location':' favorite locations'):queryWords().length?' search matches':' locations in view');if(preset==='interiors')$('result-summary').append(button('Open guide',()=>window.LXLoot.home(),'open-guide'));if(preset==='videos')window.PinFilms?.filters($('result-summary'));const root=$('result-list');root.replaceChildren();let extra=[];
   if(!enabled.size&&!preset&&!LXBrowse.tour()&&!window.LXTracker?.mode()){
     if(!queryWords().length){
       $('result-summary').textContent='Search by name, area or category.';
@@ -780,15 +783,17 @@ function renderResultList(){$('result-summary').textContent=format(results.lengt
       $('load-more-wrap').classList.add('hidden');return;
     }
     $('result-summary').textContent=format(results.length)+(results.length===1?' match':' matches')+(results.length?' · Choose a place to see it on the map':'');
+    extra=unpinned(queryWords());if(!results.length&&extra.length)$('result-summary').textContent=format(extra.length)+(extra.length===1?' match':' matches')+' · No pin yet';
   }
-  if(!results.length)root.append(make('div','empty-list',preset==='saved'?'Open a pin and tap ☆ Save to keep it here. Check your filters if a favorite is missing.':'No matches. Try another name or check your filters.'));else for(const p of results.slice(0,resultLimit))root.append(resultButton(p));$('load-more-wrap').classList.toggle('hidden',results.length<=resultLimit);}
+  if(!results.length&&!extra.length)root.append(make('div','empty-list',preset==='saved'?'Open a pin and tap ☆ Save to keep it here. Check your filters if a favorite is missing.':'No matches. Try another name or check your filters.'));else for(const p of results.slice(0,resultLimit))root.append(resultButton(p));appendUnpinned(root,extra,'Known spots without a pin yet');$('load-more-wrap').classList.toggle('hidden',results.length<=resultLimit);}
 function codeRows(){const rows=points.filter(p=>codeOf(p)&&!p.id.endsWith(':w'));const ord=p=>(p.ex?0:1);return rows.sort((a,b)=>ord(a)-ord(b)||a.areaName.localeCompare(b.areaName)||a.name.localeCompare(b.name));}
 function renderCodes(){const q=queryWords(),rows=codeRows().filter(p=>chapterAllowed(p)&&(!$('hide-found').checked||!found.has(p.id))&&(!$('only-notes').checked||p.ex)&&(!region||p.area===region||p.near===region)&&(!q.length||q.every(w=>p.search.includes(w))));const root=$('codes-list');root.replaceChildren();
   $('codes-summary').textContent=format(rows.length)+' codes on the map'+chapterHeading()+'. Gold codes have full directions. Store, pawn and bank codes can change per save.';
   for(const p of rows){const b=button('',()=>{selectPoint(p,true);closeSidebar();},'result');const lbl=make('span','result-label');lbl.append(make('b','',p.name),make('small','',(p.ex&&p.ex.code?p.ex.code.map(c=>c[1]+' '+c[0]).join(' · '):p.categoryName)+' · '+p.areaName+' · '+chapterLabel(p)));
     b.append(make('code','',codeOf(p)),lbl);if(found.has(p.id))b.append(make('span','found-indicator','✓'));root.append(b);}
-  const un=unplaced.filter(e=>chapterAllowed(e)&&e.code&&(!q.length||q.every(w=>normalize([e.n,e.a,e.l,e.code.join(' ')].join(' ')).includes(w))));
-  if(un.length){root.append(make('div','sub','Known codes, spot not pinned yet'));for(const e of un){const r=make('div','result');const lbl=make('span','result-label');lbl.append(make('b','',e.n),make('small','',[e.a,e.cl,e.l,chapterLabel(e)].filter(Boolean).join(' · ')));r.append(make('code','',e.code.map(c=>c[0]).join(' / ')),lbl);root.append(r);}}}
+  appendUnpinned(root,unpinned(q).filter(e=>e.code),'Known codes, spot not pinned yet');}
+function unpinned(q){return unplaced.filter(e=>chapterAllowed(e)&&q.every(w=>normalize([e.n,e.a,e.w,e.cl,e.l,(e.code||[]).map(c=>c.join(' ')).join(' ')].join(' ')).includes(w)));}
+function appendUnpinned(root,list,title){if(!list.length)return;root.append(make('div','sub',title));for(const e of list){const r=make('div','result'),lbl=make('span','result-label');lbl.append(make('b','',e.n),make('small','',[e.a,e.w,e.cl,e.l,chapterLabel(e)].filter(Boolean).join(' · ')));if(e.code)r.append(make('code','',e.code.map(c=>c[0]).join(' / ')));r.append(lbl);root.append(r);}}
 function showCluster(cell){LXBrowse.cluster(cell);toast('Several spots overlap here. Pick one from the list.');}
 function sourceName(p){return({gtavimap:'GTAVIMap / jeanropke',gtadb:'GTADB community landmarks',gta6help:'GTA6Help (approximate placement)','open-gta6-map':'Open GTA 6 Map',field:'Leonida Explorer field notes'}[p.source]||p.source);}
 function selectPoint(p,zoom){if(!LXSlots.allowed(p)){toast('Hidden by spoiler protection.');return}LXBrowse.dismiss();selected=p;if(zoom)map.setView([p.lat,p.lng],Math.max(5.5,map.getZoom()),{animate:true});if(highlight)highlight.remove();highlight=L.marker([p.lat,p.lng],{title:p.name,alt:p.name,keyboard:false,interactive:false,zIndexOffset:2000,icon:L.divIcon({className:'atlas-selected',html:'<span></span>',iconSize:[32,39],iconAnchor:[16,38]})}).addTo(map);renderDetail();queueRender();}
