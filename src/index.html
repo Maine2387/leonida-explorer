@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a1d37"><title>Leonida Explorer 5.9 | 3D field atlas</title>
+<meta name="theme-color" content="#0a1d37"><title>Leonida Explorer 6.0 | 3D field atlas</title>
 <meta name="description" content="Explore the game world of Leonida. Find loot, safes and codes, rare cars, unique weapons, Easter eggs and collectibles, and track your discoveries.">
 <link rel="stylesheet" href="/vendor/leaflet.css" crossorigin="anonymous">
 <style>
@@ -98,15 +98,15 @@ dl{margin:0}dt{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;font
 <link rel="icon" type="image/png" sizes="48x48" href="/leonida-48.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/leonida-180.png">
 <meta name="apple-mobile-web-app-title" content="Leonida">
-<link rel="stylesheet" href="/companion.css?v=5.9.0">
-<link rel="stylesheet" href="/city.css?v=5.9.0">
-<link rel="stylesheet" href="/streets.css?v=5.9.0">
-<link rel="stylesheet" href="/field.css?v=5.9.0">
-<link rel="stylesheet" href="/estates.css?v=5.9.0">
-<link rel="stylesheet" href="/studio.css?v=5.9.0">
-<link rel="stylesheet" href="/tracker.css?v=5.9.0">
-<link rel="stylesheet" href="/hub.css?v=5.9.map2">
-<link rel="stylesheet" href="/browse.css?v=5.9.map2">
+<link rel="stylesheet" href="/companion.css?v=6.0.0">
+<link rel="stylesheet" href="/city.css?v=6.0.0">
+<link rel="stylesheet" href="/streets.css?v=6.0.0">
+<link rel="stylesheet" href="/field.css?v=6.0.0">
+<link rel="stylesheet" href="/estates.css?v=6.0.0">
+<link rel="stylesheet" href="/studio.css?v=6.0.0">
+<link rel="stylesheet" href="/tracker.css?v=6.0.0">
+<link rel="stylesheet" href="/hub.css?v=6.0.0">
+<link rel="stylesheet" href="/browse.css?v=6.0.0">
 </head>
 <body>
 <div class="app">
@@ -168,7 +168,7 @@ dl{margin:0}dt{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;font
       <button type="button" data-hub="offline" data-glyph="download">Offline maps</button>
       <button id="open-credits" type="button" data-glyph="info">Sources</button>
     </div>
-    <div class="atlas-credit">Unofficial GTA VI atlas · 5.9<br><span id="total-header">...</span> locations · <span id="codes-header">...</span> codes<br><span id="dataset-date">Loading</span></div>
+    <div class="atlas-credit">Unofficial GTA VI atlas · 6.0<br><span id="total-header">...</span> locations · <span id="codes-header">...</span> codes<br><span id="dataset-date">Loading</span></div>
   </section>
 
   <aside class="sidebar" id="sidebar" aria-label="Map search and filters" hidden>
@@ -224,31 +224,34 @@ dl{margin:0}dt{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;font
 </div>
 <dialog id="credits" class="credits-dialog"><div class="row"><div><div class="eyebrow">About this atlas</div><h2>Sources and accuracy</h2></div><button id="close-credits" type="button">Close</button></div>
 <p><b>Map imagery:</b> <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map by fbritoferreira and contributors</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
-<p><b>Version 5.9</b> adds Play Mode, screenshot matching, door-to-door guides, money routes, shareable trips and offline trip downloads. Open Companion to find these tools. Approved edits show the evidence reviewed by the map owner. The skyline is a Blender illustration. Chapter timing and story counts come from community guides. <a target="_blank" rel="noopener" href="https://www.pushsquare.com/guides/gta-6-chapters-and-story-missions">Story list and spoilers</a></p>
-<p><b>Collection tracker.</b> Open Progress to review map discoveries by set and neighborhood, find time-sensitive activities and plan your next route. Percentages count mapped locations, including alternate copies. Official game progress may differ. The trip planner starts timing at the first stop. Plan by time also includes the approach from the map center. Both estimates depend on the selected pace and search time. Each chapter warning links to a community guide.</p>
+<p><b>Version 6.0</b> draws every mapped building in the state in 3D and adds a 100% completion tracker. Open Progress to use it. Chapter timing and story counts come from community guides. <a target="_blank" rel="noopener" href="https://www.pushsquare.com/guides/gta-6-chapters-and-story-missions">Story list and spoilers</a></p>
+<p><b>3D buildings.</b> Building outlines and metro tracks are traced from Open GTA 6 Map. 118 landmarks use shapes and heights measured by <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Gas stations, shops, banks and bars stand on their real outlines. 147 of them follow in-game photos of their chain or building, also from GTADB. The rest are generic. Other heights, windows, colors and track levels are estimates. Another 52 landmarks have approximate shapes with community heights from GTADB and <a href="https://github.com/rolux/gtamaplib-vc" target="_blank" rel="noopener">gtamaplib-vc</a>.</p>
+<p><b>100% tracker.</b> The 35 targets come from two guides that agree on all but one: <a href="https://outputlag.com/guides/gta-6-100-percent-completion/" target="_blank" rel="noopener">Output Lag</a> and <a href="https://www.pushsquare.com/guides/gta-6-100percent-completion-checklist" target="_blank" rel="noopener">Push Square</a>. They differ on race challenge golds, 10 or 30. The tracker uses 10 because the game has 13 challenges. The overall figure is an average of the 35 lines, not the game’s own percentage.</p>
+<p><b>Collection tracker.</b> Open Progress, then Pins, to review map discoveries by set and neighborhood, find time-sensitive activities and plan your next route. Percentages count mapped locations, including alternate copies. Official game progress may differ. The trip planner starts timing at the first stop. Plan by time also includes the approach from the map center. Both estimates depend on the selected pace and search time. Each chapter warning links to a community guide.</p>
 <p><b>Street view</b> includes a street tour of Vice City. Choose Street, then a destination. Drag to look, hold the arrow pad or use WASD to move. Shift moves faster. Press V or select Aerial to rise above the street. Ground returns to your last position. Use the light button to switch between day, sunset and night. Copy link shares this stop, light and camera mode.</p>
 <p><b>Interiors</b> Choose Interiors 3D, select a property, then Explore 3D. Drag to orbit, or choose Walk and use the arrow pad or WASD. Select a door or staircase to change rooms. Layouts, connections, exterior sketches and furniture are illustrative. A guide describes reported finds, not a complete building survey. Saved game codes and My take stay in this browser. Reference images load from the credited site only when requested. See each guide for its location evidence. Routes are estimated from the visible roads in Open GTA 6 Map by fbritoferreira and contributors (CC BY 4.0). Guide links use public video chapters and credit each creator on the pin. Layouts and street scenes are illustrations.</p>
 <p><b>Location data:</b> <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help map data</a>, including <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap by jeanropke</a> and <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB.ORG landmarks</a> (CC BY 4.0). Fallback: Open GTA 6 Map locations (CC BY 4.0).</p>
 <p><b>Field notes</b> (gold-ringed pins, directions, code clues, loot and unique weapons) were compiled on 3 Dec 2026 from community guides: <a href="https://meowdb.com/gta6/safe-codes" target="_blank" rel="noopener">MeowDB</a>, <a href="https://nerdsnack.com/?p=14735" target="_blank" rel="noopener">NerdSnack</a>, <a href="https://allthings.how/?p=366104" target="_blank" rel="noopener">AllThings.How</a>, <a href="https://gamertagmythras.com/blog/gta-6/gta-6-easter-eggs-secrets" target="_blank" rel="noopener">Gamertag Mythras</a>, <a href="https://www.redbull.com/ca-en/gta-6-easter-eggs" target="_blank" rel="noopener">Red Bull</a>, <a href="https://itemlevel.net/?p=274479" target="_blank" rel="noopener">itemlevel</a>, <a href="https://www.keengamer.com/articles/guides/gta-6-best-early-game-unique-weapon-locations/" target="_blank" rel="noopener">KeenGamer</a>, <a href="https://prodigygamers.com/?p=38017" target="_blank" rel="noopener">ProdigyGamers</a>, <a href="https://beebom.com/gta-6-doms-charger-location/" target="_blank" rel="noopener">Beebom</a> and <a href="https://alcasthq.com/gta-6-teddy-bear-factory/" target="_blank" rel="noopener">AlcastHQ</a>. Each note says whether two or more guides agree or it is a single report. Dashed pins mark the area only.</p>
 <p>Coordinates come from community sources and may be approximate, duplicated, story-gated or changed by patches. Store, pawn and bank safe codes can change per save. The game and its names belong to Rockstar Games and Take-Two Interactive; this site is an unofficial fan tool.</p>
-<p><b>Street view</b> uses original Blender models. Community coordinates anchor the stores and items. Facades, room layouts, streets, landscaping and elevations are estimates. Street views cover selected blocks and road sections. Tap the Marbelle or Bayside entrance to open its room guide. Street names and unit numbers follow community guides. Building footprints and ramps are approximate. <a href="https://leonidatrails.com/marbelle-hotel" target="_blank" rel="noopener">NW 8th Street</a> · <a href="https://gtaafterdark.com/guides/cafe-takeout-016/" target="_blank" rel="noopener">Pizza Pete</a> · <a href="https://openleonida.com/wiki/places/bayside-safehouse/" target="_blank" rel="noopener">Bayside 201</a> · <a href="https://vice.city/places/blanc-and-giroux/" target="_blank" rel="noopener">NE 19th Street</a> · <a href="https://gta6hub.fr/wiki/carte-et-lieux/batiments-et-transports/loisirs/kingpin-bowling-r3362/" target="_blank" rel="noopener">Kingpin area</a>.</p>
+<p><b>Street view</b> uses original Blender models. Some towers, homes and storefronts there are invented and do not appear on the overhead map. Community coordinates anchor the stores and items. Facades, room layouts, streets, landscaping and elevations are estimates. Street views cover selected blocks and road sections. Tap the Marbelle or Bayside entrance to open its room guide. Street names and unit numbers follow community guides. Building footprints and ramps are approximate. <a href="https://leonidatrails.com/marbelle-hotel" target="_blank" rel="noopener">NW 8th Street</a> · <a href="https://gtaafterdark.com/guides/cafe-takeout-016/" target="_blank" rel="noopener">Pizza Pete</a> · <a href="https://openleonida.com/wiki/places/bayside-safehouse/" target="_blank" rel="noopener">Bayside 201</a> · <a href="https://vice.city/places/blanc-and-giroux/" target="_blank" rel="noopener">NE 19th Street</a> · <a href="https://gta6hub.fr/wiki/carte-et-lieux/batiments-et-transports/loisirs/kingpin-bowling-r3362/" target="_blank" rel="noopener">Kingpin area</a>.</p>
 <p><b>Walkthroughs</b> open on the creator’s page. Video matches use titles, descriptions and published chapter markers checked on December 15, 2026. Search links open search results. Channels can change or remove their videos.</p>
 <p><b>Privacy</b> Local by default. Opting into Sync uploads an encrypted copy of discoveries, room checks, favorites and video links. Pairing codes stay on the paired devices. Keep yours private. The site owner can review video suggestions you submit separately. An Intel backup includes local progress but excludes the pairing code. Opening a video or search takes you to the selected service.</p></dialog>
-<script src="/slots.js?v=5.9.0"></script>
-<script src="/engine.js?v=5.9.0"></script>
-<script src="/story.js?v=5.9.0"></script>
-<script src="/collect.js?v=5.9.0"></script>
-<script src="/guides.js?v=5.9.0"></script>
-<script src="/floors.js?v=5.9.0"></script>
-<script src="/interiors.js?v=5.9.0"></script>
-<script src="/properties.js?v=5.9.0"></script>
-<script src="/films.js?v=5.9.map1"></script>
+<script src="/slots.js?v=6.0.0"></script>
+<script src="/engine.js?v=6.0.0"></script>
+<script src="/story.js?v=6.0.0"></script>
+<script src="/collect.js?v=6.0.0"></script>
+<script src="/hundred.js?v=6.0.0"></script>
+<script src="/guides.js?v=6.0.0"></script>
+<script src="/floors.js?v=6.0.0"></script>
+<script src="/interiors.js?v=6.0.0"></script>
+<script src="/properties.js?v=6.0.0"></script>
+<script src="/films.js?v=6.0.0"></script>
 <script src="/vendor/leaflet.js" crossorigin="anonymous"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const DATA='https://gta6help.com/map/data/places.json';
-const OPEN='https://fbritoferreira.github.io/gta6';
+const OPEN='https://gta6.fbritoferreira.com';
 const MAP_BOUNDS=[[-1024,0],[0,1024]];
 const LEONIDA_BOUNDS=[[-(16384+8200)/32,(-10400+16384)/32],[-(16384-10400)/32,(3200+16384)/32]];
 const STORAGE='leonida-explorer-found-v1';
@@ -838,30 +841,30 @@ $('import-progress').onclick=()=>$('import-file').click();
 $('import-file').onchange=async()=>{try{const f=$('import-file').files[0];if(!f)return;const d=JSON.parse(await f.text());if(!Array.isArray(d.found)||d.found.some(x=>typeof x!=='string'))throw Error();for(const id of d.found)found.add(id);saveProgress();updateProgress();queueRender();toast('Progress imported');}catch(e){toast('Invalid progress file');}$('import-file').value='';};
 $('clear-progress').onclick=()=>{if(confirm('Clear map discoveries in this playthrough?')){found.clear();saveProgress();updateProgress();renderDetail();queueRender();}};
 </script>
-<script src="/browse.js?v=5.9.map1"></script>
+<script src="/browse.js?v=6.0.0"></script>
 <script>
 restoreChapter();for(const id of ['chapter-select','chapter-scope','include-unknown'])$(id).addEventListener('change',changeChapter);
 if(initMap()){LXBrowse.mount();loadData()}
 </script>
-<script src="/city.js?v=5.9.map1"></script>
-<script src="/extras.js?v=5.9.map1"></script>
-<script src="/core.js?v=5.9.0"></script>
-<script src="/companion.js?v=5.9.map1"></script>
-<script src="/walk.js?v=5.9.0"></script>
-<script src="/field.js?v=5.9.map1"></script>
-<script src="/hotspots.js?v=5.9.0"></script>
-<script src="/cutaway.js?v=5.9.0"></script>
-<script src="/studio.js?v=5.9.0"></script>
-<script src="/estates.js?v=5.9.map1"></script>
-<script src="/connect.js?v=5.9.0"></script>
-<script src="/tracker.js?v=5.9.0"></script>
-<script src="/packs.js?v=5.9.0b"></script>
-<link rel="stylesheet" href="/expedition.css?v=5.9.0">
-<script src="/expedition.js?v=5.9.0"></script>
-<script src="/review.js?v=5.9.0"></script>
-<link rel="stylesheet" href="/play.css?v=5.9.0">
-<script src="/qr.js?v=5.9.0"></script>
-<script src="/play.js?v=5.9.map1"></script>
-<script src="/hub.js?v=5.9.map2"></script>
+<script src="/city.js?v=6.0.0"></script>
+<script src="/extras.js?v=6.0.0"></script>
+<script src="/core.js?v=6.0.0"></script>
+<script src="/companion.js?v=6.0.0"></script>
+<script src="/walk.js?v=6.0.0"></script>
+<script src="/field.js?v=6.0.0"></script>
+<script src="/hotspots.js?v=6.0.0"></script>
+<script src="/cutaway.js?v=6.0.0"></script>
+<script src="/studio.js?v=6.0.0"></script>
+<script src="/estates.js?v=6.0.0"></script>
+<script src="/connect.js?v=6.0.0"></script>
+<script src="/tracker.js?v=6.0.0"></script>
+<script src="/packs.js?v=6.0.0"></script>
+<link rel="stylesheet" href="/expedition.css?v=6.0.0">
+<script src="/expedition.js?v=6.0.0"></script>
+<script src="/review.js?v=6.0.0"></script>
+<link rel="stylesheet" href="/play.css?v=6.0.0">
+<script src="/qr.js?v=6.0.0"></script>
+<script src="/play.js?v=6.0.0"></script>
+<script src="/hub.js?v=6.0.0"></script>
 </body>
 </html>

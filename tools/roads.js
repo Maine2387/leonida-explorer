@@ -8,7 +8,7 @@ async function extract(){
  let loaded=0,missing=0;
  async function getTile(){
   while(queue.length){
-   const [i,j]=queue.shift(),url='https://fbritoferreira.github.io/gta6/tiles/day/2/2,'+(3+j)+','+(3+i)+'.webp';
+   const [i,j]=queue.shift(),url='https://gta6.fbritoferreira.com/tiles/day/2/2,'+(3+j)+','+(3+i)+'.webp';
    let rgb;
    for(let retry=0;retry<2;retry++)try{
     const r=await fetch(url,{signal:AbortSignal.timeout(7000)});if(r.status===404)break;if(!r.ok)throw Error('tile');

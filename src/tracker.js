@@ -4,7 +4,7 @@
 window.LXTracker=(()=>{
  const C=LXCollections,E=make,B=button,root=document.querySelector('.map-area'),storeKey='lx-39-collection-routes';
  const url=new URL(location.href).searchParams;
- const tabs={overview:'Overview',list:'Checklist',missables:'Missables',route:'Route'};
+ const H=LXHundred,tabs={hundred:'100%',overview:'Pins',list:'Checklist',missables:'Missables',route:'Route'};
  const N=n=>Number(n).toLocaleString('en-US'),km=m=>m>=1000?(m/1000).toFixed(1)+' km':Math.round(m)+' m';
  const duration=m=>m>=60?Math.floor(m/60)+'h '+m%60+'m':m+' min';
  const badge=(str,cl='')=>E('span','ct-pill '+cl,str),note=s=>E('p','ct-note',s),kicker=t=>E('small','ct-kicker',t);
@@ -20,7 +20,7 @@ window.LXTracker=(()=>{
  const input=(label,hint)=>{const t=E('input','ct-search');t.type='search';t.placeholder=hint;t.setAttribute('aria-label',label);return t};
  const empty=(name,body)=>wrap('ct-empty',big(name),note(body));
  const filterInit=()=>({set:'',area:'',status:'remaining',word:'',risk:'',evidence:'',sort:'near'});
- let plan=C.plans(),filter=filterInit(),take=50,limit=8,tab='overview',rows=[],pool=[],index=new Map(),ready=false;
+ let plan=C.plans(),filter=filterInit(),take=50,limit=8,tab='hundred',rows=[],pool=[],index=new Map(),ready=false;
  let modal,stage,main,toolbar,nav,notice,active=null,layer,hud,worker,job=0,routeKey='',paths=[],tracing=false,routeError=false,changedTimer,undo;
  let categoriesPage=0,areasPage=0,catWord='',areaWord='',sort='remaining';
  try{plan=C.plans(JSON.parse(LXSlots.store.getItem(storeKey)))}catch{}
@@ -42,20 +42,20 @@ window.LXTracker=(()=>{
    (b,c)=>C.dist(b,a)-C.dist(c,a));
   return out;
  }
- function open(page='overview'){
+ function open(page='hundred'){
   if(active)end();
   if(!modal){
-   modal=E('dialog','ct');modal.setAttribute('aria-label','Collection tracker');
+   modal=E('dialog','ct');modal.setAttribute('aria-label','Progress tracker');
    const closeButton=action('×',close,'ct-close','Close tracker');
    stage=wrap('ct-frame');
-   const heading=wrap('ct-heading',wrap('ct-brand',kicker('LEONIDA  /  4.0'),simple('h2','Collections & trips')),closeButton);
+   const heading=wrap('ct-heading',wrap('ct-brand',kicker('LEONIDA  /  6.0'),simple('h2','Progress & trips')),closeButton);
    nav=wrap('ct-nav');toolbar=wrap('ct-bar');main=E('section','ct-main');
    notice=E('div','ct-flash');notice.hidden=true;notice.setAttribute('role','status');
    stage.append(heading,nav,toolbar,main,notice);modal.append(stage);document.body.append(modal);
    modal.oncancel=e=>{e.preventDefault();close()};modal.onclick=e=>{if(e.target===modal)close()};
   }
   if(!modal.open)modal.showModal();
-  tab=Object.hasOwn(tabs,page)?page:'overview';paint();
+  tab=Object.hasOwn(tabs,page)?page:'hundred';paint();
  }
  function close(){if(modal?.open)modal.close();if(!active)cancelTrace()}
  function go(page){tab=page;take=50;paint()}
@@ -89,7 +89,12 @@ window.LXTracker=(()=>{
  function paint(keep=false){
   if(!modal?.open)return;
   const y=keep?main.scrollTop:0,focused=document.activeElement?.dataset?.focusId;
-  drawNav();main.replaceChildren();toolbar.replaceChildren();
+  drawNav();main.replaceChildren();toolbar.replaceChildren();toolbar.hidden=tab==='hundred';
+  if(tab==='hundred'){
+   hundred();main.scrollTop=y;
+   if(focused)Array.from(main.querySelectorAll('[data-focus-id]')).find(el=>el.dataset.focusId===focused)?.focus({preventScroll:true});
+   return;
+  }
   if(!ready){
    main.append(empty('Loading the collection list','Waiting for the live atlas. If the feed is unavailable, close this window and use Retry on the map.'));return;
   }
@@ -164,6 +169,76 @@ window.LXTracker=(()=>{
    box.append(wrap('ct-line',heading,badge(N(a.length))),search,body);types.append(box);draw();
   }
   main.append(types,note('Each discovery counts one map location. Duplicate copies can share a title. Room checks and official game completion are separate. Neighborhoods use community labels, with county or unassigned groups where detail is missing. '+N(total.tagged)+' pins have a chapter or series tag.'));
+ }
+ // 100% tracker: the game's checklist, line by line.
+ let goalView='all',goalTip='';
+ const goalRows=()=>H.status({points:hasDataset?points.filter(LXSlots.allowed):[],found,counts:window.LXHub?.counts(),logged:window.LXHub?.logged()});
+ const goal=()=>H.summary(goalRows());
+ const amount=(l,n)=>(l.money?'$':'')+N(n);
+ const pinsFor=(l,cats)=>points.filter(p=>cats?.includes(p.category)&&index.has(p.id)&&chapterAllowed(p)&&!found.has(p.id));
+ function setGoal(l,n){
+  const v=Math.max(0,Math.min(H.max(l),Math.round(n)||0));
+  if(v<l.auto)flash(N(l.auto)+' come from pins you marked. Unmark a pin to go lower.');
+  window.LXHub?.setCount(l.id,v>l.auto?v:0);paint(true);
+ }
+ function nearbyRun(rows){
+  const cats=rows.filter(l=>!l.done).flatMap(l=>l.pins||[]),list=C.nearest(pinsFor(null,cats),center(),Math.min(8,C.lim-plan.ids.length));
+  if(!list.length){flash(plan.ids.length>=C.lim?'Your route is full. Clear a stop first.':'No matching pins left in this chapter filter.');return}
+  const n=addStops(list);go('route');flash(n?n+' nearby stops added to your route.':'Those stops are already on your route.');
+ }
+ function goalRow(l){
+  const el=wrap('ct-goal'+(l.done?' ct-goal-done':'')),left=pinsFor(l,l.pins||l.near),open=goalTip===l.id,late=LXSlots.guard&&l.ch>LXSlots.guard;
+  el.dataset.line=l.id;
+  const check=action('',()=>setGoal(l,l.done?0:l.need),'ct-check',l.done?'Clear '+l.name:'Mark '+l.name+' complete');
+  check.setAttribute('aria-pressed',String(l.done));check.dataset.focusId='goal-'+l.id;
+  const name=action('',()=>{goalTip=open?'':l.id;paint(true)},'ct-place',l.name+', show tip');name.setAttribute('aria-expanded',String(open));name.dataset.focusId='tip-'+l.id;
+  const need=l.id==='story'?(window.LXHub?N(LXHub.logged().done)+' of '+N(LXHub.logged().total)+' missions logged':''):amount(l,l.need)+' needed'+(l.total>l.need?' · '+N(l.total)+' in the game':'');
+  name.append(big(l.name),simple('small',need));
+  const mid=wrap('ct-goal-mid',name,wrap('ct-goal-bar',bar({done:Math.round(l.pct*1000),total:1000}),simple('span',l.done?'Done':l.id==='story'?'To do':amount(l,l.left)+' left')));
+  el.append(check,mid);
+  const tools=wrap('ct-goal-tools');
+  if(l.id!=='story'){
+   const minus=action('−',()=>setGoal(l,l.value-l.step),'ct-move','Lower '+l.name),plus=action('+',()=>setGoal(l,l.value+l.step),'ct-move','Raise '+l.name);
+   minus.disabled=!l.value;plus.disabled=l.value>=H.max(l);minus.dataset.focusId='minus-'+l.id;plus.dataset.focusId='plus-'+l.id;
+   const box=E('input','ct-goal-count');box.type='text';box.inputMode='numeric';box.autocomplete='off';box.value=amount(l,l.value);box.setAttribute('aria-label',l.name+' count');box.dataset.focusId='count-'+l.id;
+   box.onfocus=()=>{box.value=l.value||'';box.select()};box.onblur=()=>{const v=Number(box.value.replace(/[^0-9]/g,''));if(v!==l.value)setTimeout(()=>setGoal(l,v),0);else box.value=amount(l,l.value)};
+   box.onkeydown=e=>{if(e.key==='Enter')box.blur()};
+   tools.append(minus,box,plus);
+  }else tools.append(action('Missions',()=>{close();LXHub.open('story')},'ct-quiet','Open the story checklist'));
+  if(l.pins||l.near){
+   const b=action('Map',()=>showMap('remaining',left),'ct-quiet ct-goal-map',(l.pins?'Show what is left of ':'Show places for ')+l.name+' on the map');b.disabled=!left.length;tools.append(b);
+  }
+  el.append(tools);
+  if(open){
+   const src=l.pins?(l.auto?N(l.auto)+' counted from pins you marked. ':'Pins you mark found count here. ')+(l.typed>l.auto?'You entered '+amount(l,l.typed)+'.':''):l.id==='story'?'Log missions in the story checklist, or tick this line yourself.':'The map has no one-to-one pins for this line, so copy the number from the game.';
+   el.append(wrap('ct-goal-tip',note(late?'This tip mentions Chapter '+l.ch+'. It is hidden while spoiler protection is on.':l.tip),note(src)));
+  }
+  return el;
+ }
+ function hundred(){
+  const rows=goalRows(),s=H.summary(rows),near=H.closest(rows,4);
+  const ringBox=wrap('ct-ring',wrap('',big(s.pct+'%'),simple('span','Overall')));ringBox.style.setProperty('--pct',s.pct+'%');ringBox.setAttribute('aria-label','About '+s.pct+' percent overall');
+  const hero=wrap('ct-hero',ringBox,wrap('ct-summary',kicker('100% completion'),simple('h3',s.done+' of '+s.total+' lines done'),
+   E('div','ct-count',s.done===s.total?'Every line is complete.':'Same 35 lines as Progress, Stats, 100% Completion in the game.'),
+   wrap('ct-actions',action('Plan a nearby run',()=>nearbyRun(rows),'ct-primary','Add the closest remaining stops to your route'),
+    action('Show what’s left',()=>{const list=pinsFor(null,rows.filter(l=>!l.done).flatMap(l=>l.pins||[]));if(list.length)showMap('remaining',list);else flash('No matching pins left in this chapter filter.')},'ct-ghost','Show remaining pins on the map'))));
+  for(const b of hero.querySelectorAll('button'))b.disabled=!hasDataset;
+  const next=wrap('ct-card ct-deadlines ct-next',wrap('ct-line',kicker('Closest to done')));
+  for(const l of near){const b=action('',()=>{goalView='all';paint();const t=main.querySelector('[data-line="'+l.id+'"]');t?.scrollIntoView({block:'center'});t?.querySelector('.ct-place')?.focus({preventScroll:true})},'ct-alert-line');b.append(big(l.name),simple('span',amount(l,l.left)+' left'));next.append(b)}
+  if(!near.length)next.append(note(s.done===s.total?'Nothing left. Enjoy the trophy.':'Mark pins on the map or enter your numbers below, and your closest lines show up here.'));
+  main.append(wrap('ct-top',hero,next));
+  if(!hasDataset)main.append(note('Map pins are still loading. Numbers from pins appear when they arrive.'));
+  if(LXSlots.guard)main.append(note('Spoiler protection is on. Pins past Chapter '+LXSlots.guard+' are not counted.'));
+  const views=wrap('ct-goal-views');
+  for(const [k,t] of [['all','All '+s.total],['left','To do '+(s.total-s.done)],['done','Done '+s.done]]){const b=action(t,()=>{goalView=k;paint(true)},goalView===k?'ct-chosen':'ct-quiet');b.setAttribute('aria-pressed',String(goalView===k));b.dataset.focusId='view-'+k;views.append(b)}
+  main.append(wrap('ct-line ct-break',title('Checklist'),views));
+  for(const [k,name] of H.groups){
+   const all=rows.filter(l=>l.group===k),list=all.filter(l=>goalView==='all'||(goalView==='done')===l.done);if(!list.length)continue;
+   main.append(wrap('ct-card ct-goals',wrap('ct-line',title(name),badge(all.filter(l=>l.done).length+' / '+all.length)),...list.map(goalRow)));
+  }
+  if(goalView!=='all'&&!rows.some(l=>(goalView==='done')===l.done))main.append(empty(goalView==='done'?'No finished lines yet':'All lines done',goalView==='done'?'Tick a line or raise its number to finish it.':'You have everything the checklist asks for.'));
+  const links=wrap('ct-goal-refs',simple('span','Targets from'));for(const [t,u] of H.refs)links.append(link(t,u));
+  main.append(note('The overall figure averages the 35 lines. Rockstar has not published how the game weighs them. This page cannot read your save file. Your numbers go into backups, and into private sync when extra progress is turned on.'),links);
  }
  function jumpRank(k){main.querySelector('[data-rank="'+k+'"] input')?.focus()}
  function mark(p){
@@ -280,7 +355,7 @@ window.LXTracker=(()=>{
    else if(modal?.open&&tab==='route')updateTime();
   };
   try{
-   worker=new Worker('/planner.js?v=5.9.0');
+   worker=new Worker('/planner.js?v=6.0.0');
    worker.onerror=()=>finish(true);
    const pt=p=>[p.x,p.y];
    const send=()=>{
@@ -458,6 +533,7 @@ window.LXTracker=(()=>{
   const block=wrap('ct-pin-info');
   if(w)block.append(wrap('ct-pin-warning',big('Ch. '+w.chapter+' · '+w.before),simple('span',w.trigger?'Time-sensitive trigger':w.title+' · Limited window')));
   else if(c?.series)block.append(note('Chapter '+c.chapter+' series · '+c.reason));
+  const line=H.byPin.get(p.category);if(line){const l=goalRows().find(r=>r.id===line.id);block.append(note('Counts toward 100% · '+l.name+' '+N(l.value)+' of '+N(l.need)))}
   const add=action(chosen?'Remove stop':'+ Route',()=>toggleRoute(p),chosen?'ct-chosen':'ct-action');add.disabled=found.has(p.id)&&!chosen;
   const more=!C.collectible(p)?action('Edit trip',()=>open('route'),'ct-quiet'):action(w?'Review missables':'View set',()=>{if(w)open('missables');else{filter={...filterInit(),set:p.category,status:'all'};open('list')}},'ct-quiet');
   block.append(wrap('ct-actions',add,more));
@@ -472,7 +548,7 @@ window.LXTracker=(()=>{
   }
  };
  $('completionOpen').onclick=()=>open();
- $('completionOpen').setAttribute('aria-label','Collection progress');
+ $('completionOpen').setAttribute('aria-label','Progress and 100% tracker');
  for(const id of ['btn-3d','clear-search','region-select','hide-found','only-notes','search']){
   $(id)?.addEventListener(id==='search'?'input':id==='btn-3d'||id==='clear-search'?'click':'change',end,true);
  }
@@ -483,7 +559,7 @@ window.LXTracker=(()=>{
   restoreDraft={ids:plan.ids.slice(),mode:plan.mode,dwell:plan.dwell};
   plan=C.plans({...plan,ids,mode:'drive',dwell});persist();end();return true
  }
- return {open,end,visible,timePlan,addStops,current,selectGroup,mode:()=>active?.kind,pinClass:p=>active?(C.risk(p)?' ct-lit ct-risk':' ct-lit'):'',changed,
+ return {open,goal,end,visible,timePlan,addStops,current,selectGroup,mode:()=>active?.kind,pinClass:p=>active?(C.risk(p)?' ct-lit ct-risk':' ct-lit'):'',changed,
   roomChanged(){if(modal?.open&&tab==='missables')changed()},backup:()=>plan,restore};
 })();
 

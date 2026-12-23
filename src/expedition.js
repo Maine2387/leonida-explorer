@@ -306,7 +306,7 @@ window.AtlasGuide=(()=>{
  function roadSim(){
   let worker,stop=false,rejectWait,slow=false;
   const cache=new Map();
-  try{worker=new Worker('/planner.js?v=5.9.0')}catch{slow=true}
+  try{worker=new Worker('/planner.js?v=6.0.0')}catch{slow=true}
   const cancel=()=>{stop=true;worker?.terminate();rejectWait?.()};
   async function leg(a,b){
    const k=[a.x,a.y,b.x,b.y].join(',');

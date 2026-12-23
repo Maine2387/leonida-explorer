@@ -54,7 +54,7 @@ window.LXHub=(()=>{
   noticeTimer=setTimeout(()=>{feedback.hidden=true},3400);
  }
  function save(){state=X.career(state);if(!S.write(key,state))msg('Could not save locally. Export a backup.');LXConnect.schedule()}
- function restore(x){state=X.career(x);S.write(key,state);if(dialog?.open&&!['report','cash','ask'].includes(tab))paint(true)}
+ function restore(x){state=X.career(x);S.write(key,state);LXTracker.changed();if(dialog?.open&&!['report','cash','ask'].includes(tab))paint(true)}
  function close(){AtlasGuide.cancel?.();if(tab==='community')main?.replaceChildren();dialog?.close()}
  function journey(k='route'){close();LXTracker.open(k)}
  function go(k){
@@ -67,7 +67,7 @@ window.LXHub=(()=>{
    dialog=E('dialog','hub40');dialog.setAttribute('aria-label','Leonida Companion');
    const mark=E('img','h-logo');
    mark.src='/leonida-96.png';mark.alt='';mark.width=mark.height=36;
-   const logo=div('h-brand',mark,div('',b('LEONIDA'),kicker('COMPANION   /   5.9')));
+   const logo=div('h-brand',mark,div('',b('LEONIDA'),kicker('COMPANION   /   6.0')));
    nav=E('nav','h-nav');nav.setAttribute('aria-label','Companion navigation');meta=div('h-meta');
    const sidebar=div('h-rail',logo,nav,meta);
    sup=div('h-heading');main=E('section','h-body');feedback=E('div','h-feedback');feedback.hidden=true;feedback.setAttribute('role','status');
@@ -135,7 +135,8 @@ window.LXHub=(()=>{
   const tile=(sym,label,desc,fn)=>{
    const t=btn('',fn,'h-tile');t.append(icon(sym),div('',b(label),note(desc)),icon('next'));return t;
   };
-  a.append(tile('pin','Field guides',Object.values(AtlasGuide.nav).slice(0,4).join(' · '),()=>go('hidden')),tile('flag','Review missables',stats.urgent+' time-sensitive pins in your map filter',()=>journey('missables')),
+  const goal=LXTracker.goal();
+  a.append(tile('progress','100% completion',goal.done+' of '+goal.total+' lines done · about '+goal.pct+'%',()=>journey('hundred')),tile('pin','Field guides',Object.values(AtlasGuide.nav).slice(0,4).join(' · '),()=>go('hidden')),tile('flag','Review missables',stats.urgent+' time-sensitive pins in your map filter',()=>journey('missables')),
    tile('sites','Explore interiors',n(sites().length)+' properties · '+n(picked().size)+' room checks saved',()=>go('sites')),
    tile('trip','Plan a trip','Mix vehicle, property and collectible stops',()=>go('trip')));
   main.append(div('h-twocol',a,panel(title('Your playthrough'),
@@ -296,6 +297,9 @@ window.LXHub=(()=>{
     summary(n(pins.length)+' time-sensitive pins',pins.length?'Check these community warnings before moving on.':'No remaining documented windows in this filter. Untagged locations may have conditions.',btn('Review missables',()=>journey('missables'),'h-small','flag'));
     for(const w of C.windows)if(pins.some(p=>C.risk(p)===w))response.append(line(b(w.title),note(w.before)));return
    }
+   if(/100 ?%|100 percent|hundred percent|a long road|completion checklist/.test(q)){
+    const goal=LXTracker.goal();summary(goal.done+' of '+goal.total+' lines done','The 100% tracker lists what the game asks for and fills in from the pins you mark.',btn('Open 100% tracker',()=>journey('hundred'),'h-small','progress'));return
+   }
    if(intent==='completion'&&!/where|near|trip|route|garage|vehicle|car |mural|scoop|watch|card |meteorite/.test(q)){
     const s=C.stats(fields.filter(C.collectible),found);summary(n(s.left)+' collectible pins left',n(s.done)+' found out of '+n(s.total)+' in this chapter filter. These totals count map pins.',quick('Open checklist','progress'));return
    }
@@ -448,6 +452,9 @@ window.LXHub=(()=>{
  const params=new URL(location.href).searchParams;
  if(params.has('hub'))queueMicrotask(()=>open(params.get('hub')));
  window.addEventListener('atlasdataready',()=>{if(dialog?.open&&!['report','cash'].includes(tab))paint(true)});
- return {open,snapshot:()=>X.career(state),restore};
+ const counts=()=>new Map(state.hundred);
+ function setCount(id,n){const m=counts();if(n>0)m.set(id,n);else m.delete(id);state.hundred=[...m];save();}
+ const logged=()=>({done:ST.all.filter(m=>state.missions.includes(m.id)).length,total:ST.all.length});
+ return {open,snapshot:()=>X.career(state),restore,counts,setCount,logged};
 })();
 

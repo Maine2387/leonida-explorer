@@ -15,8 +15,9 @@ An unofficial, interactive map of Leonida, the state in Grand Theft Auto VI.
 - Filters by category, area and story chapter
 - Directions and a trip planner
 - Play Mode, for following a route while you play
-- Progress tracking for the places you've found
-- 3D city, street and interior views
+- A 100% completion tracker with all 35 targets, filled in from the places you've found
+- The whole state in 3D: about 6,100 buildings on their real outlines, 118 of them measured landmarks
+- Street and interior views
 - Map areas you can download for offline use
 
 Locations come from community sources and can be approximate or out of date. Some codes change with every save.
@@ -36,7 +37,7 @@ npx serve dist
 | `src/` | The app: plain HTML, CSS and JavaScript |
 | `assets/` | Map data, room images and icons |
 | `api/` | Vercel function for progress sync and map reports |
-| `tools/` | Script that rebuilds the road data for directions |
+| `tools/` | Scripts that rebuild the road data and the 3D buildings |
 
 The map works without a server. Sync and map reports need Vercel, with these environment variables:
 
@@ -44,6 +45,18 @@ The map works without a server. Sync and map reports need Vercel, with these env
 | --- | --- |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob storage for sync and reports |
 | `LEONIDA_REVIEW_HASH` | SHA-256 of the key that opens the report review screen |
+
+### Rebuild the 3D buildings
+
+The scripts in `tools/blender/` run in [Blender](https://www.blender.org/) 5.3. Each one starts with its command and where its input comes from.
+
+| Script | Makes |
+| --- | --- |
+| `landmarks.py` | `assets/landmarks.bin`, the measured landmarks |
+| `trace.py`, then `shops.py` | `assets/shops.bin`, the gas stations, shops, banks, bars and garages |
+| `footprints.py` | `assets/footprints.bin`, every other building outline and the metro tracks |
+
+The map has no building heights. 118 landmarks have measured heights and 52 more use community figures. The rest are estimates.
 
 ## Report a mistake
 
@@ -53,13 +66,14 @@ Open the pin on the map and choose **Report a map issue**, or [open an issue her
 
 This map depends on work the community has shared:
 
-- **Map tiles, and the road data made from them:** [Open GTA 6 Map](https://github.com/fbritoferreira/gta6) by fbritoferreira and contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The road data in `assets/roads.bin` and the coastal image in `assets/coastal.webp` are adapted from it.
+- **Map tiles, and the road data made from them:** [Open GTA 6 Map](https://github.com/fbritoferreira/gta6) by fbritoferreira and contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The road data in `assets/roads.bin`, the coastal image in `assets/coastal.webp` and the building outlines in `assets/footprints.bin` and `assets/shops.bin` are adapted from it.
 - **Locations:** [GTA6Help](https://gta6help.com/map/data/), including [GTAVIMap](https://jeanropke.github.io/GTAVIMap/) by jeanropke and [GTADB.ORG](https://map.gtadb.org) landmarks (CC BY 4.0). These load from GTA6Help when you open the map.
-- **3D buildings:** [gtamaplib-vc](https://github.com/rolux/gtamaplib-vc) by Robert Luxemburg (public domain), with heights measured by the GTA VI mapping community.
+- **Measured landmarks and in-game photos:** GTA VI Landmarks Data, [GTADB.ORG](https://map.gtadb.org) ([source](https://github.com/rolux/gtadb.org)), CC BY 4.0. `assets/landmarks.bin` is adapted from its building shapes. The surface colors are ours. Chain stores in `assets/shops.bin` were modeled from its photos.
+- **Other landmark positions and heights:** [gtamaplib-vc](https://github.com/rolux/gtamaplib-vc) by Robert Luxemburg (public domain).
 - **Field notes:** compiled from community guides, which are listed under **More > Sources** in the app.
 - **Libraries:** [Leaflet](https://leafletjs.com/), [MapLibre GL JS](https://maplibre.org/), [three.js](https://threejs.org/), and QR Code Generator by Kazuhiko Arase (MIT).
 
-Room and skyline images are original 3D renders. Layouts are illustrations, not game assets.
+Room images are original 3D renders. Interiors and street view sets are illustrations, not game assets.
 
 ## Legal
 

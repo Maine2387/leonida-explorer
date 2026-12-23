@@ -22,7 +22,7 @@ const newStops={
 const inside={blanc:'blanc',upstairs:'blanc',kingpin:'kingpin',pearl:'pearl',marbelle:'marbelle',service:'marbelle',bayside:'bayside201'};
 const outdoor=v=>!['office','watch','filing','upstairs'].includes(v[8]);
 const fromMap=k=>({downtown:'skyline',bayfront:'skyline',beach:'shore',gellhorn:'kingpin'})[k]||(Object.hasOwn(V,k)?k:'');
-const mapView=k=>({approach:'baylink',span:'bridge',ramp:'ramps',crossing:'marbelle',service:'marbelle',boardwalk:'shore',office:'kingpin',watch:'kingpin',alley:'pearl',filing:'pearl',upstairs:'blanc'})[k]||k;
+const mapView=k=>({approach:'baylink',span:'bridge',ramp:'ramps',crossing:'marbelle',service:'marbelle',boardwalk:'shore',office:'kingpin',watch:'kingpin',alley:'pearl',filing:'pearl',upstairs:'blanc',patrol:'shore',porches:'kingpin'})[k]||k;
 const stops=[
  ['avery',-6373,3817,5.88,'Avery Pawn','Illustrative entrance'],
  ['janjak',-1262,1174,7.8,'Janjak’s Garage','Illustrative frontage'],
@@ -55,12 +55,15 @@ function world(v){
   if(room){if(id!=='$'+zone)continue;}
   else if(kind==='room')continue;
   else if(reg==='sky'||reg==='towers'){if(dist>(urban?1280:680))continue;}
+  else if(reg==='shops'){if(dist>(urban?430:300))continue;}
   else if(reg==='env'){if(!urban||dist>1580)continue;}
   else if(reg==='pier'){if(!urban||dist>810)continue;}
   else if(reg==='bay'){
    if(!urban||dist>rad+750)continue;
   }else if(reg!==zone&&!(urban&&['cross','bayside'].includes(reg)&&dist<(kind==='prop'?255:720)))continue;
-  const {position,normal,surface}=city.decode(id).attributes,p=position.array,n=normal.array,c=surface.array;
+  const {position,normal,surface}=city.decode(id).attributes,p=position.array,n=normal.array;let c=surface.array;
+  // Street view shades punched and glazed walls. Balconies, piers, grids and shopfronts map onto those two.
+  if(kind==='landmark'||kind==='shop')c=c.map((v,i)=>i%4!==3||v<4?v:v===7?2:1);
   const verts=new Float32Array(p.length),co=Math.cos(r),si=Math.sin(r);
   for(let i=0;i<p.length;i+=3){
    verts[i]=x-v[2]+co*p[i]+si*p[i+1];verts[i+1]=z+p[i+2];verts[i+2]=v[3]-y+co*p[i+1]-si*p[i];

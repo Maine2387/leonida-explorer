@@ -34,7 +34,7 @@
    if(!r||!cleanId(r.id)||!Number.isInteger(r.at)||r.at<0||r.at>9e12||!categories.includes(r.category)||!Number.isSafeInteger(r.amount)||r.amount<1||r.amount>999999999)continue;
    ledger.set(r.id,{id:r.id,at:r.at,category:r.category,amount:r.amount,title:typeof r.title==='string'?r.title.slice(0,65):''});
   }
-  return {missions:[...new Set(array(x?.missions).filter(k=>typeof k==='string'&&/^[1-5]-[0-9]{1,2}$/.test(k)))],garage:[...cars],ledger:[...ledger.values()].sort((a,b)=>b.at-a.at).slice(0,1200)};
+  return {missions:[...new Set(array(x?.missions).filter(k=>typeof k==='string'&&/^[1-5]-[0-9]{1,2}$/.test(k)))],garage:[...cars],hundred:window.LXHundred?LXHundred.clean(x?.hundred):[],ledger:[...ledger.values()].sort((a,b)=>b.at-a.at).slice(0,1200)};
  }
  function earnings(career,take,picked){
   const room=array(take).filter(v=>Array.isArray(v)&&picked.has(v[0])&&Number.isSafeInteger(v[1])&&v[1]>=0&&v[1]<=99999999).reduce((s,r)=>s+r[1],0);
@@ -52,9 +52,12 @@
   if(!a)return b;
   if(!b)return a;
   const left=career(a),right=career(b),prev=career(base),merge=(k,pk)=>combine(left[k],right[k],prev[k],pk);
+  // Two devices that both raised a checklist number keep the higher one.
+  const pick=(rows,id)=>rows.find(v=>v[0]===id)?.[1]||0;
+  const higher=rows=>rows.map(([id,v])=>[id,pick(left.hundred,id)!==pick(prev.hundred,id)&&pick(right.hundred,id)!==pick(prev.hundred,id)?Math.max(pick(left.hundred,id),pick(right.hundred,id)):v]);
   const plans=window.LXCollections.plans,A=plans(a.routes),B=plans(b.routes),P=plans(base?.routes);
   const current=z=>[z.ids,z.dwell,z.mode],selected=same(current(A),current(P))?B:A;
-  return {...career({missions:merge('missions',s=>s),garage:merge('garage',v=>v[0]),ledger:merge('ledger',v=>v.id)}),
+  return {...career({missions:merge('missions',s=>s),garage:merge('garage',v=>v[0]),ledger:merge('ledger',v=>v.id),hundred:higher(merge('hundred',v=>v[0]))}),
    routes:plans({...selected,saved:combine(A.saved,B.saved,P.saved,s=>s.name.toLowerCase())})};
  }
  const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
