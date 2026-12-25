@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a1d37"><title>Leonida Explorer 6.0 | 3D field atlas</title>
-<meta name="description" content="Explore the game world of Leonida. Find loot, safes and codes, rare cars, unique weapons, Easter eggs and collectibles, and track your discoveries.">
+<meta name="theme-color" content="#0a1d37"><title>Leonida Explorer 7.0 | GTA 6 map in 3D</title>
+<meta name="description" content="Free interactive GTA 6 map of Leonida in 3D. Find safes and codes, loot, rare cars, unique weapons, easter eggs and collectibles, and track 100% completion.">
+<link rel="canonical" href="https://leonida-explorer-indol.vercel.app/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Leonida Explorer"><meta property="og:title" content="Leonida Explorer: GTA 6 map in 3D"><meta property="og:description" content="Every building in the state in 3D, more than 10,000 pins, and a 100% completion tracker. Free, no account."><meta property="og:url" content="https://leonida-explorer-indol.vercel.app/"><meta property="og:image" content="https://leonida-explorer-indol.vercel.app/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Vice City in 3D on Leonida Explorer"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/vendor/leaflet.css" crossorigin="anonymous">
 <style>
 :root{color-scheme:dark;--bg:#101923;--panel:#15212e;--panel2:#1b2a39;--line:#2c3d4d;--text:#ecf4f8;--muted:#9bacbc;--accent:#67e2bd;--accent2:#7cb9ff;--gold:#ffd166;--shadow:0 12px 35px #08101c66;--sidebar:340px}
@@ -66,6 +68,11 @@ dl{margin:0}dt{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;font
 .map-marker{background:transparent;border:0}
 .pin-inner{border:2px solid #fff9;border-radius:50%;width:17px;height:17px;background:var(--pin);box-shadow:0 1px 6px #000a;display:flex;align-items:center;justify-content:center;color:#05131c;font-weight:900;font-size:10px}
 .pin-inner.ex{width:19px;height:19px;border-color:#fff;box-shadow:0 0 0 2.5px var(--gold),0 1px 7px #000c}.pin-inner.ap{border-style:dashed}
+.pin-inner.gone{opacity:.4;filter:grayscale(1)}
+.spot-how{font-size:12.5px;color:var(--muted);margin:2px 0 10px}.spot-how summary{cursor:pointer;width:max-content;max-width:100%;padding:3px 0}.spot-how summary::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:#8fa6b7}.spot-how summary::marker{content:''}.spot-how summary::-webkit-details-marker{display:none}.spot-how p{margin:3px 0 0;line-height:1.45}
+.spot-game_files summary::before,.spot-verified_in_game summary::before{background:var(--accent)}.spot-description_derived summary::before{background:var(--gold)}
+.spot-rob,.spot-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}.spot-rob+.details-buttons{margin-top:7px}.spot-rob button{flex:1 1 auto}
+.spot-missing{margin:12px 0;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-size:13px}.spot-missing p{margin:3px 0 0;color:var(--muted);line-height:1.45}.spot-missing .spot-row{margin-top:9px}.spot-missing button{padding:7px 10px;font-size:12.5px}.spot-status:empty{display:none}
 .pin-inner.found{border:2px solid #fff;color:#fff;background:#354c56;opacity:.8}
 .cluster-inner{min-width:28px;height:28px;padding:0 5px;border-radius:50%;border:2px solid #ffffffaa;background:#203b50f5;color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;box-shadow:0 2px 6px #0008}
 .cluster-inner.large{min-width:34px;height:34px;border:2px solid #6be0c1;background:#185148}.cluster-inner.ex{box-shadow:0 0 0 2px var(--gold),0 2px 6px #0008}
@@ -98,17 +105,19 @@ dl{margin:0}dt{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;font
 <link rel="icon" type="image/png" sizes="48x48" href="/leonida-48.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/leonida-180.png">
 <meta name="apple-mobile-web-app-title" content="Leonida">
-<link rel="stylesheet" href="/companion.css?v=6.0.0">
-<link rel="stylesheet" href="/city.css?v=6.0.0">
-<link rel="stylesheet" href="/streets.css?v=6.0.0">
-<link rel="stylesheet" href="/field.css?v=6.0.0">
-<link rel="stylesheet" href="/estates.css?v=6.0.0">
-<link rel="stylesheet" href="/studio.css?v=6.0.0">
-<link rel="stylesheet" href="/tracker.css?v=6.0.0">
-<link rel="stylesheet" href="/hub.css?v=6.0.0">
-<link rel="stylesheet" href="/browse.css?v=6.0.0">
+<link rel="stylesheet" href="/companion.css?v=7.0.0">
+<link rel="stylesheet" href="/city.css?v=7.0.0">
+<link rel="stylesheet" href="/streets.css?v=7.0.0">
+<link rel="stylesheet" href="/roam.css?v=7.0.0">
+<link rel="stylesheet" href="/field.css?v=7.0.0">
+<link rel="stylesheet" href="/estates.css?v=7.0.0">
+<link rel="stylesheet" href="/studio.css?v=7.0.0">
+<link rel="stylesheet" href="/tracker.css?v=7.0.0">
+<link rel="stylesheet" href="/hub.css?v=7.0.0">
+<link rel="stylesheet" href="/browse.css?v=7.0.0">
 </head>
 <body>
+<noscript><p style="padding:20px">This map needs JavaScript. You can still <a href="/places/">browse every place as a list</a>.</p></noscript>
 <div class="app">
   <header class="header">
     <div class="brand" aria-label="Leonida Explorer">
@@ -168,7 +177,8 @@ dl{margin:0}dt{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;font
       <button type="button" data-hub="offline" data-glyph="download">Offline maps</button>
       <button id="open-credits" type="button" data-glyph="info">Sources</button>
     </div>
-    <div class="atlas-credit">Unofficial GTA VI atlas · 6.0<br><span id="total-header">...</span> locations · <span id="codes-header">...</span> codes<br><span id="dataset-date">Loading</span></div>
+    <p class="atlas-mini"><a href="/places/">Browse every place as a list</a></p>
+    <div class="atlas-credit">Unofficial GTA VI atlas · 7.0<br><span id="total-header">...</span> locations · <span id="codes-header">...</span> codes<br><span id="dataset-date">Loading</span></div>
   </section>
 
   <aside class="sidebar" id="sidebar" aria-label="Map search and filters" hidden>
@@ -224,28 +234,32 @@ dl{margin:0}dt{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;font
 </div>
 <dialog id="credits" class="credits-dialog"><div class="row"><div><div class="eyebrow">About this atlas</div><h2>Sources and accuracy</h2></div><button id="close-credits" type="button">Close</button></div>
 <p><b>Map imagery:</b> <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map by fbritoferreira and contributors</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
-<p><b>Version 6.0</b> draws every mapped building in the state in 3D and adds a 100% completion tracker. Open Progress to use it. Chapter timing and story counts come from community guides. <a target="_blank" rel="noopener" href="https://www.pushsquare.com/guides/gta-6-chapters-and-story-missions">Story list and spoilers</a></p>
-<p><b>3D buildings.</b> Building outlines and metro tracks are traced from Open GTA 6 Map. 118 landmarks use shapes and heights measured by <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Gas stations, shops, banks and bars stand on their real outlines. 147 of them follow in-game photos of their chain or building, also from GTADB. The rest are generic. Other heights, windows, colors and track levels are estimates. Another 52 landmarks have approximate shapes with community heights from GTADB and <a href="https://github.com/rolux/gtamaplib-vc" target="_blank" rel="noopener">gtamaplib-vc</a>.</p>
+<p><b>Version 7.0</b> lets you walk anywhere in the state, tracks robberies, shows photos and how each location was confirmed, and gives 700 buildings the height of the real one they copy. Chapter timing and story counts come from community guides. <a target="_blank" rel="noopener" href="https://www.pushsquare.com/guides/gta-6-chapters-and-story-missions">Story list and spoilers</a></p>
+<p><b>3D buildings.</b> Building outlines and metro tracks are traced from Open GTA 6 Map. 118 landmarks use shapes and heights measured by <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Gas stations, shops, banks and bars stand on their real outlines. 147 of them follow in-game photos of their chain or building, also from GTADB. The rest are generic. 700 more buildings copy a real one in Miami. They take its height from <a href="https://gis-mdc.opendata.arcgis.com/" target="_blank" rel="noopener">Miami-Dade County’s</a> 2015 laser scan, which usually lands within about 10% of heights measured in the game. Other heights, windows, colors and track levels are estimates. Another 27 landmarks have approximate shapes with community heights from GTADB and <a href="https://github.com/rolux/gtamaplib-vc" target="_blank" rel="noopener">gtamaplib-vc</a>.</p>
 <p><b>100% tracker.</b> The 35 targets come from two guides that agree on all but one: <a href="https://outputlag.com/guides/gta-6-100-percent-completion/" target="_blank" rel="noopener">Output Lag</a> and <a href="https://www.pushsquare.com/guides/gta-6-100percent-completion-checklist" target="_blank" rel="noopener">Push Square</a>. They differ on race challenge golds, 10 or 30. The tracker uses 10 because the game has 13 challenges. The overall figure is an average of the 35 lines, not the game’s own percentage.</p>
 <p><b>Collection tracker.</b> Open Progress, then Pins, to review map discoveries by set and neighborhood, find time-sensitive activities and plan your next route. Percentages count mapped locations, including alternate copies. Official game progress may differ. The trip planner starts timing at the first stop. Plan by time also includes the approach from the map center. Both estimates depend on the selected pace and search time. Each chapter warning links to a community guide.</p>
-<p><b>Street view</b> includes a street tour of Vice City. Choose Street, then a destination. Drag to look, hold the arrow pad or use WASD to move. Shift moves faster. Press V or select Aerial to rise above the street. Ground returns to your last position. Use the light button to switch between day, sunset and night. Copy link shares this stop, light and camera mode.</p>
+<p><b>Street view</b> lets you walk anywhere in the state. Open a pin and choose Walk here, or press Street view to start at the middle of the map. Drag to look. Move with W A S D or the round pad on a phone. Hold Shift to run and press F to fly. Pins float where they stand on the map. Go to also lists the older illustrated scenes and room interiors.</p>
 <p><b>Interiors</b> Choose Interiors 3D, select a property, then Explore 3D. Drag to orbit, or choose Walk and use the arrow pad or WASD. Select a door or staircase to change rooms. Layouts, connections, exterior sketches and furniture are illustrative. A guide describes reported finds, not a complete building survey. Saved game codes and My take stay in this browser. Reference images load from the credited site only when requested. See each guide for its location evidence. Routes are estimated from the visible roads in Open GTA 6 Map by fbritoferreira and contributors (CC BY 4.0). Guide links use public video chapters and credit each creator on the pin. Layouts and street scenes are illustrations.</p>
-<p><b>Location data:</b> <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help map data</a>, including <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap by jeanropke</a> and <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB.ORG landmarks</a> (CC BY 4.0). Fallback: Open GTA 6 Map locations (CC BY 4.0).</p>
+<p><b>Location data:</b> <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help map data</a>, including <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap by jeanropke</a> and <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB.ORG landmarks</a> (CC BY 4.0). If that list is down, the map uses a copy saved in this site. If the map imagery is down, it uses the project’s GitHub copy, then a wide-zoom copy saved here. Both copies keep the same credits and licences.</p>
 <p><b>Field notes</b> (gold-ringed pins, directions, code clues, loot and unique weapons) were compiled on 3 Dec 2026 from community guides: <a href="https://meowdb.com/gta6/safe-codes" target="_blank" rel="noopener">MeowDB</a>, <a href="https://nerdsnack.com/?p=14735" target="_blank" rel="noopener">NerdSnack</a>, <a href="https://allthings.how/?p=366104" target="_blank" rel="noopener">AllThings.How</a>, <a href="https://gamertagmythras.com/blog/gta-6/gta-6-easter-eggs-secrets" target="_blank" rel="noopener">Gamertag Mythras</a>, <a href="https://www.redbull.com/ca-en/gta-6-easter-eggs" target="_blank" rel="noopener">Red Bull</a>, <a href="https://itemlevel.net/?p=274479" target="_blank" rel="noopener">itemlevel</a>, <a href="https://www.keengamer.com/articles/guides/gta-6-best-early-game-unique-weapon-locations/" target="_blank" rel="noopener">KeenGamer</a>, <a href="https://prodigygamers.com/?p=38017" target="_blank" rel="noopener">ProdigyGamers</a>, <a href="https://beebom.com/gta-6-doms-charger-location/" target="_blank" rel="noopener">Beebom</a> and <a href="https://alcasthq.com/gta-6-teddy-bear-factory/" target="_blank" rel="noopener">AlcastHQ</a>. Each note says whether two or more guides agree or it is a single report. Dashed pins mark the area only.</p>
 <p>Coordinates come from community sources and may be approximate, duplicated, story-gated or changed by patches. Store, pawn and bank safe codes can change per save. The game and its names belong to Rockstar Games and Take-Two Interactive; this site is an unofficial fan tool.</p>
-<p><b>Street view</b> uses original Blender models. Some towers, homes and storefronts there are invented and do not appear on the overhead map. Community coordinates anchor the stores and items. Facades, room layouts, streets, landscaping and elevations are estimates. Street views cover selected blocks and road sections. Tap the Marbelle or Bayside entrance to open its room guide. Street names and unit numbers follow community guides. Building footprints and ramps are approximate. <a href="https://leonidatrails.com/marbelle-hotel" target="_blank" rel="noopener">NW 8th Street</a> · <a href="https://gtaafterdark.com/guides/cafe-takeout-016/" target="_blank" rel="noopener">Pizza Pete</a> · <a href="https://openleonida.com/wiki/places/bayside-safehouse/" target="_blank" rel="noopener">Bayside 201</a> · <a href="https://vice.city/places/blanc-and-giroux/" target="_blank" rel="noopener">NE 19th Street</a> · <a href="https://gta6hub.fr/wiki/carte-et-lieux/batiments-et-transports/loisirs/kingpin-bowling-r3362/" target="_blank" rel="noopener">Kingpin area</a>.</p>
+<p><b>Street view</b> uses the same ground, outlines and heights as the 3D map. The ground is flat, because nobody has published hill heights yet, and most bridges are drawn at ground level. Windows, colors, sign bands, palms and the rooms behind the glass are illustrations.</p>
+<p><b>Illustrated scenes</b> uses original Blender models. Some towers, homes and storefronts there are invented and do not appear on the overhead map. Community coordinates anchor the stores and items. Facades, room layouts, streets, landscaping and elevations are estimates. They cover selected blocks and road sections. Tap the Marbelle or Bayside entrance to open its room guide. Street names and unit numbers follow community guides. Building footprints and ramps are approximate. <a href="https://leonidatrails.com/marbelle-hotel" target="_blank" rel="noopener">NW 8th Street</a> · <a href="https://gtaafterdark.com/guides/cafe-takeout-016/" target="_blank" rel="noopener">Pizza Pete</a> · <a href="https://openleonida.com/wiki/places/bayside-safehouse/" target="_blank" rel="noopener">Bayside 201</a> · <a href="https://vice.city/places/blanc-and-giroux/" target="_blank" rel="noopener">NE 19th Street</a> · <a href="https://gta6hub.fr/wiki/carte-et-lieux/batiments-et-transports/loisirs/kingpin-bowling-r3362/" target="_blank" rel="noopener">Kingpin area</a>.</p>
 <p><b>Walkthroughs</b> open on the creator’s page. Video matches use titles, descriptions and published chapter markers checked on December 15, 2026. Search links open search results. Channels can change or remove their videos.</p>
 <p><b>Privacy</b> Local by default. Opting into Sync uploads an encrypted copy of discoveries, room checks, favorites and video links. Pairing codes stay on the paired devices. Keep yours private. The site owner can review video suggestions you submit separately. An Intel backup includes local progress but excludes the pairing code. Opening a video or search takes you to the selected service.</p></dialog>
-<script src="/slots.js?v=6.0.0"></script>
-<script src="/engine.js?v=6.0.0"></script>
-<script src="/story.js?v=6.0.0"></script>
-<script src="/collect.js?v=6.0.0"></script>
-<script src="/hundred.js?v=6.0.0"></script>
-<script src="/guides.js?v=6.0.0"></script>
-<script src="/floors.js?v=6.0.0"></script>
-<script src="/interiors.js?v=6.0.0"></script>
-<script src="/properties.js?v=6.0.0"></script>
-<script src="/films.js?v=6.0.0"></script>
+<script src="/source.js?v=7.0.0"></script>
+<script src="/slots.js?v=7.0.0"></script>
+<script src="/names.js?v=7.0.0"></script>
+<script src="/engine.js?v=7.0.0"></script>
+<script src="/story.js?v=7.0.0"></script>
+<script src="/collect.js?v=7.0.0"></script>
+<script src="/hundred.js?v=7.0.0"></script>
+<script src="/spots.js?v=7.0.0"></script>
+<script src="/guides.js?v=7.0.0"></script>
+<script src="/floors.js?v=7.0.0"></script>
+<script src="/interiors.js?v=7.0.0"></script>
+<script src="/properties.js?v=7.0.0"></script>
+<script src="/films.js?v=7.0.0"></script>
 <script src="/vendor/leaflet.js" crossorigin="anonymous"></script>
 <script>
 'use strict';
@@ -624,8 +638,8 @@ const GROUP=Object.fromEntries(GROUPS.map(g=>[g.id,g]));
 const TAG={safe:['safes','Safe & code'],cash:['money','Cash & loot'],gun:['weapons','Unique weapon'],car:['vehicles','Standout car'],egg:['secrets','Easter egg']};
 const NEWCAT={safe:['safes','Safes'],cash:['loot-stashes','Loot stashes'],gun:['unique-weapons','Unique weapons'],car:['standout-vehicles','Standout vehicles'],egg:['easter-eggs','Easter eggs and mysteries']};
 const NEWCATS=new Set(['loot-stashes','unique-weapons']);
-const LANDCATS=new Set(['landmark-real','landmark-named','illegal-operations','criminal-compounds','convenience-stores','liquor-stores','pawn-shops','jewelry-stores','banks','bars-clubs','cafes','fast-food','gun-stores','garages','safehouses','contacts','gas-stations','electronics','barbers','tattoos','casual-street','footwear','sportswear','formal','thrift','souvenir-swimwear','mod-shops','pay-n-spray','payday-loans','car-washes','marinas','airports','public-services','sights','gyms','golf','mini-golf','train-stations','shooting-ranges']);
-const BADNAME=/^"?(Unnamed|ATMs?\b|Bus stops|Electric chargers|Basketball|Pool tables|Arcade|Safe$|Stunt jump|House [A-Z]")/i;
+const LANDCATS=LXNames.LANDCATS;
+const BADNAME=LXNames.BADNAME;
 const STORECATS=new Set(['banks','jewelry-stores','pawn-shops','convenience-stores','liquor-stores','gas-stations','payday-loans']);
 let points=[],byId=new Map(),cats=new Map(),enabled=new Set(),expanded=new Set(),found=new Set(),areas=[],landmarks=[],unplaced=[],selected=null,filtered=[],results=[],resultLimit=60,currentTab='filters',style='night',region='',preset='',map,tile,markerLayer,highlight,hasDataset=false,renderQueued=false,datasetName='GTA6Help',datasetDate='';
 try{const stored=JSON.parse(LXSlots.store.getItem(STORAGE)||'[]');if(Array.isArray(stored))found=new Set(stored.filter(v=>typeof v==='string'));}catch(e){}
@@ -646,7 +660,7 @@ function classify(p){const c=normalize(p.category+' '+p.categoryName),g=normaliz
   if(/landmark|town|city|district|county|airport|marina|police|hospital|fire.station|safehouse|building|place|island|park|prison/.test(c))return 'places';
   return 'other';}
 function toPoint(p,i){if(!p||p.x===null||p.y===null||p.x===undefined||p.y===undefined)return null;const x=Number(p.x),y=Number(p.y);if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>16384||Math.abs(y)>16384)return null;
-  const r={id:textValue(p.key||p.id||'point-'+i),name:textValue(p.name||p.categoryName||'Unnamed location'),category:textValue(p.category||'other'),categoryName:textValue(p.categoryName||titleCase(p.category||'Other')),group:textValue(p.group),x,y,lat:-(16384-y)/32,lng:(x+16384)/32,area:textValue(p.area),near:textValue(p.near),note:textValue(p.note),source:textValue(p.source||'community'),mapUrl:textValue(p.mapUrl),pageUrl:textValue(p.pageUrl)};
+  const r={id:textValue(p.key||p.id||'point-'+i),name:textValue(p.name||p.categoryName||'Unnamed location'),category:textValue(p.category||'other'),categoryName:textValue(p.categoryName||titleCase(p.category||'Other')),group:textValue(p.group),x,y,lat:-(16384-y)/32,lng:(x+16384)/32,area:textValue(p.area),near:textValue(p.near),note:textValue(p.note),source:textValue(p.source||'community'),mapUrl:textValue(p.mapUrl),pageUrl:textValue(p.pageUrl),realPlace:textValue(p.realPlace),photo:safeUrl(p.photoUrl),how:LXNames.HOW[p.verification]?p.verification:'',checked:/^\d{4}-\d\d-\d\d$/.test(p.lastChecked)?p.lastChecked:''};
   r.bucket=classify(r);r.areaName=r.area||r.near||'Area not supplied';return r;}
 function indexSearch(p){const e=p.ex;p.search=normalize([p.name,p.category,p.categoryName,p.area,p.near,p.note,GROUP[p.bucket].name,p.landmark&&p.landmark.name,(p.codes||[]).map(c=>c.join(' ')).join(' '),e&&[e.n,e.a,e.w,e.cl,e.l,e.wh,e.t,e.wn,(e.code||[]).map(c=>c.join(' ')).join(' ')].join(' ')].join(' '));}
 function safeUrl(u){try{const a=new URL(u);return a.protocol==='https:'?a.href:''}catch(e){return ''}}
@@ -657,13 +671,11 @@ function dot(color){const d=make('span','dot');d.style.background=color;d.setAtt
 function updateStatus(title,description,retry=false){$('message-title').textContent=title;$('message-text').textContent=description;$('retry').classList.toggle('hidden',!retry);$('map-message').classList.remove('hidden');}
 function hideStatus(){$('map-message').classList.add('hidden');}
 function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.add('hidden'),2600);}
-function setTiles(){if(tile)tile.remove();tile=L.tileLayer(`${OPEN}/tiles/${style==='day'?'day':'night'}/{z}/{z},{y},{x}.webp`,{tileSize:256,minZoom:-2,minNativeZoom:0,maxNativeZoom:5,noWrap:true,bounds:MAP_BOUNDS,keepBuffer:2,attribution:'<a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (CC BY 4.0) · <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">Location data & credits</a>'});tile.addTo(map);LXBrowse.theme();}
+function setTiles(){if(tile)tile.remove();tile=LXSource.layer(style,{tileSize:256,minZoom:-2,minNativeZoom:0,maxNativeZoom:5,noWrap:true,bounds:MAP_BOUNDS,keepBuffer:2,attribution:'<a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (CC BY 4.0) · <a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">Location data & credits</a>'});tile.addTo(map);LXBrowse.theme();}
 function initMap(){if(typeof L==='undefined'){updateStatus('Map library unavailable','Check your internet connection, then reload this page.',true);return false;}
   map=L.map('map',{crs:L.CRS.Simple,minZoom:-1,maxZoom:7,zoomControl:false,preferCanvas:true,maxBounds:[[-1120,-320],[96,1120]],maxBoundsViscosity:0.8,zoomSnap:0.125,zoomDelta:1,attributionControl:true});
   L.control.zoom({position:'bottomright'}).addTo(map);map.attributionControl.setPrefix(false);setTiles();markerLayer=L.layerGroup().addTo(map);LXBrowse.fit();
   map.on('moveend zoomend resize',queueRender);map.on('click',e=>{if(!e.originalEvent?.target?.closest('.leaflet-marker-icon'))closeDetail();});return true;}
-async function fetchJson(url){const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),22000);try{const response=await fetch(url,{signal:ctrl.signal,cache:'default'});if(!response.ok)throw Error('HTTP '+response.status);return await response.json();}finally{clearTimeout(timer);}}
-async function fallback(){const [a,b,c]=await Promise.all([fetchJson(OPEN+'/data/locations.json'),fetchJson(OPEN+'/data/places.json').catch(()=>[]),fetchJson(OPEN+'/data/categories.json').catch(()=>[])]);const rows=(Array.isArray(a)?a:a.items||[]).concat(Array.isArray(b)?b:b.items||[]);const categoryMap=new Map((Array.isArray(c)?c:Object.values(c||{})).map(v=>[v?.id||v?.kind||v?.key,v]));return rows.map((r,i)=>{const cat=categoryMap.get(r.kind);return{key:'open:'+textValue(r.id||i),name:r.name,category:r.kind||r.type,categoryName:cat?.name||r.type||titleCase(r.kind),group:cat?.group||'',x:Number(r.x)*32-16384,y:16384-Number(r.y)*32,area:r.district||r.area,note:r.description||r.note||'',source:'open-gta6-map',mapUrl:OPEN+'/?id='+encodeURIComponent(r.id||'')};}).filter(r=>Number.isFinite(r.x)&&Number.isFinite(r.y));}
 
 /* ---------- field notes: attach, add, name safes ---------- */
 function nearestIn(list,x,y,skip){let b=null,d=Infinity;for(const q of list){if(q===skip)continue;const dd=(q.x-x)**2+(q.y-y)**2;if(dd<d){d=dd;b=q}}return b?[b,Math.sqrt(d)]:[null,Infinity];}
@@ -687,17 +699,16 @@ function enrich(){
     if(!anchor){if(e.xy)anchor=addPoint(e,NEWCAT[e.c[0]],e.xy,e.n);else{unplaced.push(e);continue;}}
     if(e.wn&&anchor.category!=='unique-weapons')addPoint(e,NEWCAT.gun,[anchor.x,anchor.y],e.wn,':w');
   }
+  LXNames.apply(points);
   for(const p of points){
     if(p.category==='safes'&&!p.ex){const [lm,d]=nearestIn(landmarks,p.x,p.y);
-      if(lm&&d<=40)p.name='Safe · '+lm.name;else if(lm&&d<=150)p.name='Safe near '+lm.name;else p.name='Safe · '+(p.near||p.area||'unmarked spot');
       if(lm&&d<=60&&(STORECATS.has(lm.category)||/fleeca|lombank|shorefront|bank/i.test(lm.name)))p.storeSafe=true;}
-    window.Estates?.attach(p);window.PinFilms?.attach(p);indexSearch(p);p.search+=' '+normalize((p.videoAlias||'')+' '+(p.estateAlias||''));}
+    window.Estates?.attach(p);window.PinFilms?.attach(p);indexSearch(p);p.search+=' '+normalize([p.videoAlias,p.estateAlias,p.sourceName,p.realPlace].filter(Boolean).join(' '));}
 }
 function nearestLandmark(p){if(!landmarks.length)return null;let b=null,d=Infinity;for(const q of landmarks){if(q===p||q.name===p.name)continue;const dd=(q.x-p.x)**2+(q.y-p.y)**2;if(dd<d){d=dd;b=q}}return b?[b,Math.round(Math.sqrt(d))]:null;}
 
 async function loadData(){updateStatus('Loading Leonida','Connecting to the published location database. All marker coordinates come from the data feed.');
-  try{let raw,meta;try{meta=await fetchJson(DATA);raw=Array.isArray(meta)?meta:meta.items||meta.places||[];if(!raw.length)throw Error('Empty primary dataset');datasetName='GTA6Help';datasetDate=meta.updated||'';}
-    catch(primaryError){raw=await fallback();datasetName='Open GTA 6 Map';datasetDate='Fallback dataset';if(!raw.length)throw Error('No locations returned');}
+  try{const got=await LXSource.pins(),raw=got.rows;datasetName='GTA6Help';datasetDate=(got.updated||'')+(got.own?' (saved copy)':'');
     const seen=new Set();points=raw.map(toPoint).filter(p=>p&&!seen.has(p.id)&&seen.add(p.id));if(!points.length)throw Error('No valid coordinates');
     enrich();
     for(const p of points)p.chapterInfo=chapterInfo(p);
@@ -707,9 +718,9 @@ async function loadData(){updateStatus('Loading Leonida','Connecting to the publ
     areas=[...new Set(points.map(p=>p.area||p.near).filter(Boolean))].sort((a,b)=>a.localeCompare(b));hasDataset=true;
     $('total-header').textContent=format(points.length);$('codes-header').textContent=format(codeRows().length);
     $('dataset-date').textContent=datasetName+(datasetDate?' · '+datasetDate:'')+' · field notes 2026-12-03 · videos 2026-12-15';
-    buildAreas();window.PinFilms?.updateCount();LXBrowse.restore();const videos=!LXSlots.guard&&new URL(location.href).searchParams.get('videos');if(videos){setPreset('videos');window.PinFilms?.choose(videos);switchTab('results');openSidebar();}window.dispatchEvent(new Event('atlasdataready'));updateProgress();updateChapterControls();hideStatus();
+    buildAreas();window.PinFilms?.updateCount();LXBrowse.restore();const videos=!LXSlots.guard&&new URL(location.href).searchParams.get('videos');if(videos){setPreset('videos');window.PinFilms?.choose(videos);switchTab('results');openSidebar();}window.dispatchEvent(new Event('atlasdataready'));updateProgress();updateChapterControls();hideStatus();if(got.own)toast(navigator.onLine?'The live pin list is down. Showing our saved copy.':'Offline. Showing our saved copy of the pins.');
     const initial=new URL(location.href).searchParams.get('place');if(initial&&byId.has(initial)){const p=byId.get(initial);if(chapterAllowed(p))selectPoint(p,true);else toast('Linked location is hidden by your chapter filter. Select All chapters to see it.');}queueRender();
-  }catch(e){console.error(e);updateStatus('Location data could not load','The live data feed is unavailable from this browser. Make sure you are online, then retry. No guessed markers have been added.',true);$('groups').replaceChildren(make('div','empty-list','Data unavailable. Retry to load categories.'));}}
+  }catch(e){console.error(e);updateStatus('Location data could not load','The live pin list and our saved copy are both out of reach. Check your connection, then retry.',true);$('groups').replaceChildren(make('div','empty-list','Data unavailable. Retry to load categories.'));}}
 function buildAreas(){const el=$('region-select');el.replaceChildren(new Option('All Leonida',''));for(const a of areas)el.add(new Option(a,a));if(region&&areas.includes(region))el.value=region;}
 function setPreset(id){LXBrowse.preset(id)}
 function manual(){LXBrowse.manual()}
@@ -742,7 +753,7 @@ function activePoints(forList=false){
   return points.filter(p=>(searchOnly||enabled.has(p.category))&&chapterAllowed(p)
     &&!(p.redirect&&chapterAllowed(byId.get(p.redirect))&&!q.length&&preset!=='saved')
     &&(preset!=='saved'||window.LXField?.has(p.id))&&(preset!=='videos'||window.PinFilms?.allows(p))
-    &&(!hide||!found.has(p.id))&&(!notes||p.ex||p.estate)
+    &&(!hide||!found.has(p.id)&&!window.LXSpots?.done(p)&&!window.LXSpots?.isMissing(p))&&(!notes||p.ex||p.estate)
     &&(!region||p.area===region||p.near===region)
     &&q.every(w=>p.search.includes(w)));
 }
@@ -752,7 +763,7 @@ function renderMap(){if(!map||!hasDataset)return;filtered=activePoints();const b
   const zoom=map.getZoom(),grid=zoom<1?88:zoom<2?68:zoom<3.5?50:zoom<5?36:zoom<6?26:18;const cells=new Map();
   for(const p of visible){if(selected===p&&highlight)continue;const s=map.latLngToContainerPoint([p.lat,p.lng]);const key=Math.floor(s.x/grid)+':'+Math.floor(s.y/grid);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(p);}
   for(const cell of cells.values()){
-    if(cell.length===1){const p=cell[0],isFound=found.has(p.id);const cls='pin-inner'+(window.LXTracker?.pinClass(p)||'')+(p.estateMain?' is-estate':'')+(p.film?' has-film':'')+(isFound?' found':'')+(p.ex?' ex':'')+(p.approx?' ap':'');
+    if(cell.length===1){const p=cell[0],isFound=found.has(p.id)||window.LXSpots?.done(p);const cls='pin-inner'+(window.LXTracker?.pinClass(p)||'')+(p.estateMain?' is-estate':'')+(p.film?' has-film':'')+(isFound?' found':'')+(p.ex?' ex':'')+(p.approx?' ap':'')+(window.LXSpots?.isMissing(p)?' gone':'');
       const icon=L.divIcon({className:'map-marker',html:`<div class="${cls}" style="--pin:${pinColor(p)}">${isFound?'✓':''}</div>`,iconSize:[19,19],iconAnchor:[9.5,9.5]});
       const m=L.marker([p.lat,p.lng],{icon,keyboard:true,alt:p.name,title:p.name,riseOnHover:true,zIndexOffset:p.ex?500:0});
       const code=(p.ex&&p.ex.code&&p.ex.code[0][0])||(p.codes&&p.codes[0][0]);
@@ -808,6 +819,7 @@ function renderDetail(){if(!selected)return;const p=selected,e=p.ex,d=$('detail'
   pills.append(make('span','pill chapter-pill',chapterLabel(p)));const exit=button('×',closeDetail);exit.setAttribute('aria-label','Close location');top.append(pills,exit);d.append(top);
   const h=make('h3','',e&&p.source==='field'&&!p.id.endsWith(':w')?e.n:p.name);d.append(h);
   if(p.id.endsWith(':w'))d.append(make('div','detail-area','Unique weapon at '+e.n+' · '+(e.a||p.areaName)));else d.append(make('div','detail-area',e&&e.a?e.a:p.areaName));
+  const how=!e&&window.LXSpots?.placed(p);if(how)d.append(how);
   const codes=e&&e.code?e.code:(p.codes||[]);
   if(codes.length){const box=make('div','codes');for(const [v,l] of codes){const c=make('div','code');const bt=make('button','','Copy');bt.type='button';bt.addEventListener('click',()=>copyCode(v,bt));c.append(make('b','',v),make('span','',l),bt);box.append(c);}d.append(box);}
   if(e){const dl=make('dl');for(const [k,v] of [['Reported directions',e.w],['Code clue',e.cl],['Loot',e.l],['Unique weapon',p.id.endsWith(':w')?'':e.wn],['When',e.wh],['Tip',e.t]])if(v){dl.append(make('dt','',k),make('dd','',v));}d.append(dl);
@@ -820,10 +832,11 @@ function renderDetail(){if(!selected)return;const p=selected,e=p.ex,d=$('detail'
   const lm=nearestLandmark(p),meta=make('div','meta');
   if(lm)meta.append(make('div','','Nearest landmark: '+lm[0].name+' · '+lm[1]+' m'));
   meta.append(make('div','',`Game coordinates: X ${Math.round(p.x)}, Y ${Math.round(p.y)}`),make('div','','Source: '+sourceName(p)+(e&&p.source!=='field'?' + Leonida Explorer field notes':'')));if(p.chapterInfo){meta.append(make('div','',p.chapterInfo.reason));const ref=link('Chapter reference',p.chapterInfo.url);if(ref)meta.append(ref);}d.append(meta);
-  const actions=make('div','details-buttons');const isFound=found.has(p.id);actions.append(button(isFound?'✓ Discovered · undo':'Mark discovered',()=>toggleFound(p),isFound?'':'primary'),button('Next nearby',()=>nextNearby(p)));d.append(actions);
+  const rob=window.LXSpots?.robbery(p);if(rob)d.append(rob);
+  const actions=make('div','details-buttons');const isFound=found.has(p.id);actions.append(button(isFound?'✓ Found · undo':'Found it',()=>toggleFound(p),isFound||rob?'':'primary'),button('Next nearby',()=>nextNearby(p)));const off=!isFound&&!window.LXSpots?.done(p)&&window.LXSpots?.notThere(p);if(off?.tagName==='BUTTON')actions.append(off);d.append(actions);if(off&&off.tagName!=='BUTTON')d.append(off);
   const links=make('div','detail-links');const sl=link('Open source pin',p.mapUrl),pl=link('More source details',p.pageUrl);if(sl)links.append(sl);if(pl)links.append(pl);links.append(button('Copy location link',()=>copyLocation(p),'linkbutton'));d.append(links);
   window.PinFilms?.decorate(p,d);d.classList.remove('hidden');d.scrollTop=0;}
-function nextNearby(p){let best=null,distance=Infinity;for(const o of window.LXTracker?.visible()||points){if(o.id===p.id||o.category!==p.category||found.has(o.id)||!chapterAllowed(o))continue;const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<distance){distance=d;best=o;}}if(best){selectPoint(best,true);toast('Next '+best.categoryName+' · '+Math.round(distance)+' m away');}else toast('No other undiscovered locations in this category and chapter selection.');}
+function nextNearby(p){let best=null,distance=Infinity;for(const o of window.LXTracker?.visible()||points){if(o.id===p.id||o.category!==p.category||window.LXSpots?.finished(o)||window.LXSpots?.isMissing(o)||!chapterAllowed(o))continue;const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<distance){distance=d;best=o;}}if(best){selectPoint(best,true);toast('Next '+best.categoryName+' · '+Math.round(distance)+' m away');}else toast('No other undiscovered locations in this category and chapter selection.');}
 async function copyLocation(p){const url=new URL(location.href);for(const k of ['street','videos','view','route','plan','sync','saved','completion','hub','loot','spot','camera','light'])url.searchParams.delete(k);url.searchParams.set('place',p.id);try{await navigator.clipboard.writeText(url.href);toast('Location link copied');}catch(e){toast(url.href);}}
 function saveProgress(){window.LXConnect?.schedule();try{LXSlots.store.setItem(STORAGE,JSON.stringify([...found]));}catch(e){toast('Browser storage unavailable; export your progress.');}}
 function toggleFound(p){found.has(p.id)?found.delete(p.id):found.add(p.id);saveProgress();updateProgress();renderDetail();queueRender();toast(found.has(p.id)?'Discovery saved':'Discovery removed');}
@@ -841,30 +854,31 @@ $('import-progress').onclick=()=>$('import-file').click();
 $('import-file').onchange=async()=>{try{const f=$('import-file').files[0];if(!f)return;const d=JSON.parse(await f.text());if(!Array.isArray(d.found)||d.found.some(x=>typeof x!=='string'))throw Error();for(const id of d.found)found.add(id);saveProgress();updateProgress();queueRender();toast('Progress imported');}catch(e){toast('Invalid progress file');}$('import-file').value='';};
 $('clear-progress').onclick=()=>{if(confirm('Clear map discoveries in this playthrough?')){found.clear();saveProgress();updateProgress();renderDetail();queueRender();}};
 </script>
-<script src="/browse.js?v=6.0.0"></script>
+<script src="/browse.js?v=7.0.0"></script>
 <script>
 restoreChapter();for(const id of ['chapter-select','chapter-scope','include-unknown'])$(id).addEventListener('change',changeChapter);
 if(initMap()){LXBrowse.mount();loadData()}
 </script>
-<script src="/city.js?v=6.0.0"></script>
-<script src="/extras.js?v=6.0.0"></script>
-<script src="/core.js?v=6.0.0"></script>
-<script src="/companion.js?v=6.0.0"></script>
-<script src="/walk.js?v=6.0.0"></script>
-<script src="/field.js?v=6.0.0"></script>
-<script src="/hotspots.js?v=6.0.0"></script>
-<script src="/cutaway.js?v=6.0.0"></script>
-<script src="/studio.js?v=6.0.0"></script>
-<script src="/estates.js?v=6.0.0"></script>
-<script src="/connect.js?v=6.0.0"></script>
-<script src="/tracker.js?v=6.0.0"></script>
-<script src="/packs.js?v=6.0.0"></script>
-<link rel="stylesheet" href="/expedition.css?v=6.0.0">
-<script src="/expedition.js?v=6.0.0"></script>
-<script src="/review.js?v=6.0.0"></script>
-<link rel="stylesheet" href="/play.css?v=6.0.0">
-<script src="/qr.js?v=6.0.0"></script>
-<script src="/play.js?v=6.0.0"></script>
-<script src="/hub.js?v=6.0.0"></script>
+<script src="/city.js?v=7.0.0"></script>
+<script src="/extras.js?v=7.0.0"></script>
+<script src="/core.js?v=7.0.0"></script>
+<script src="/companion.js?v=7.0.0"></script>
+<script src="/walk.js?v=7.0.0"></script>
+<script src="/roam.js?v=7.0.0"></script>
+<script src="/field.js?v=7.0.0"></script>
+<script src="/hotspots.js?v=7.0.0"></script>
+<script src="/cutaway.js?v=7.0.0"></script>
+<script src="/studio.js?v=7.0.0"></script>
+<script src="/estates.js?v=7.0.0"></script>
+<script src="/connect.js?v=7.0.0"></script>
+<script src="/tracker.js?v=7.0.0"></script>
+<script src="/packs.js?v=7.0.0"></script>
+<link rel="stylesheet" href="/expedition.css?v=7.0.0">
+<script src="/expedition.js?v=7.0.0"></script>
+<script src="/review.js?v=7.0.0"></script>
+<link rel="stylesheet" href="/play.css?v=7.0.0">
+<script src="/qr.js?v=7.0.0"></script>
+<script src="/play.js?v=7.0.0"></script>
+<script src="/hub.js?v=7.0.0"></script>
 </body>
 </html>

@@ -46,8 +46,11 @@ window.LXPacks=(()=>{
   }finally{clearTimeout(timer);task=null}
  }
  async function save(cache,u,signal){
-  const r=await fetch(u,{signal});
-  if(!r.ok||r.type==='opaque')throw Error('Unavailable file');
+  let r=await fetch(u,{signal}).catch(e=>{if(signal.aborted)throw e});
+  if(!r?.ok&&u.startsWith(LXSource.hosts[0]))r=await fetch(LXSource.hosts[1]+u.slice(LXSource.hosts[0].length),{signal});
+  // Both sources say this tile does not exist: open water. Keep a marker, or a coastal area could never finish.
+  if(r?.status===404&&u.startsWith(LXSource.hosts[0])){await cache.put(u,LXSource.water());return 0}
+  if(!r?.ok||r.type==='opaque')throw Error('Unavailable file');
   const bytes=await r.clone().arrayBuffer();
   if(!bytes.byteLength)throw Error('Empty response');
   if(u===DATA&&!(await r.clone().json()).items?.length)throw Error('No live pins');

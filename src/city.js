@@ -1,5 +1,5 @@
 'use strict';
-/* Leonida Explorer 6.0. Real-time materials over mesh data exported by Blender.
+/* Leonida Explorer 7.0. Real-time materials over mesh data exported by Blender.
    Cartography and derived surface classes: Open GTA 6 Map contributors, CC BY 4.0.
    Measured landmark meshes and in-game photo references: GTADB, CC BY 4.0. tools/blender builds both packs.
    Older landmark references: gtamaplib-vc, Robert Luxemburg (public domain). */
@@ -35,7 +35,7 @@ function coast(){return overview??=fetch("/coastal.webp?v=5.9.0").then(r=>{if(!r
 const STANDS=['$marbelle','$pizza'],overhead=p=>p[5]==='road'||STANDS.includes(p[0]);
 let stands=[],pack=null,header=null,mat=null,cached=new Map(),ready;
 // Mesh archives by priority: a measured landmark replaces an older illustration with the same id.
-const packs=[];let marks={},cell=4,shops=[],plans=null;const covers=new Map(),outlines=new Map();
+const packs=[];let marks={},cell=4,shops=[],plans=null,real=null;const covers=new Map(),outlines=new Map();
 const uni={uTime:{value:state.time},uEye:{value:null},uAim:{value:null},uPixel:{value:1}};
 const unpack=async b=>{
  const u=new Uint8Array(b);if(u[0]!==31||u[1]!==139)return b;
@@ -64,8 +64,9 @@ async function morePlans(){
 async function load(){
  if(ready)return ready;
  coast();
- ready=Promise.all([open('/city.bin?v=5.9.0'),soft('/landmarks.bin?v=6.0.0'),soft('/shops.bin?v=6.0.0'),soft(PLANS)]).then(([city,land,shop,plan])=>{
-  plans=plan;
+ ready=Promise.all([open('/city.bin?v=5.9.0'),soft('/landmarks.bin?v=6.0.0'),soft('/shops.bin?v=6.0.0'),soft(PLANS),
+  fetch('/heights.json?v=7.0.0').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([city,land,shop,plan,tall])=>{
+  plans=plan;real=tall;
   if(land){packs.push(land);marks=land.h.marks;cell=land.h.cell;for(const [id,m] of Object.entries(marks))if(m[5]!=null)covers.set(id,coverage(m));}
   packs.push(city);
   if(shop){packs.push(shop);shops=shop.h.shops.map(([key,x,y,h,radius,kind,photo,pins,flat],i)=>{const ring=[];for(let j=0;j<flat.length;j+=2)ring.push([flat[j],flat[j+1]]);return {i,key,x,y,h,radius,kind,photo,pins,ring,blocks:[]};});}
@@ -87,13 +88,18 @@ function lots(key){
  for(let i=0;i<at[1];i++){
   const n=plans.d.getUint8(a),ring=[];a+=3;
   for(let j=0;j<(n&127);j++,a+=4)ring.push([ox+plans.d.getInt16(a,true)/10,oy+plans.d.getInt16(a+2,true)/10]);
-  ring.half=n>127;rings.push(ring);
+  ring.half=n>127;ring.real=real?.roofs[key]?.[i];rings.push(ring);
+ }
+ // Towers stand on the outline they rise from. tools/blender/heights.py bakes both the heights and these shapes.
+ for(const [h,on,x,y,flat] of real?.towers[key]||[]){
+  const ring=[];for(let j=0;j<flat.length;j+=2)ring.push([x+flat[j]/10,y+flat[j+1]/10]);
+  if(rings[on])rings[on].podium=true;ring.real=h;ring.tower=true;rings.push(ring);
  }
  return rings;
 }
 // The map draws the elevated metro in the same colour as buildings. Track height and pillar spacing are estimates.
-function addRails(scene){
- if(!plans?.h.rails?.length)return;
+function railMesh(){
+ if(!plans?.h.rails?.length)return null;
  const p=[],col=[],deck=color('s_#cbc7bc'),bed=color('s_#8f8d87'),post=color('s_#bdb9ae'),X=-2400,Y=0;
  // Track comes down to the ground at a rail yard, over a 300 m ramp.
  const dip=(x,y)=>{let k=1;for(const [a,b,c,d] of plans.h.yards||[])k=Math.min(k,Math.hypot(Math.max(a-x,0,x-c),Math.max(b-y,0,y-d))/300);return k;};
@@ -113,7 +119,11 @@ function addRails(scene){
   ring.forEach((a,k)=>{const b=ring[(k+1)%ring.length];tri(at(a,lo),at(b,lo),at(b,rim),deck);tri(at(a,lo),at(b,rim),at(a,rim),deck);});
   for(const t of THREE.ShapeUtils.triangulateShape(ring.map(q=>new THREE.Vector2(...q)),[])){const [a,b,c]=t.map(i=>ring[i]);tri(at(a,hi),at(b,hi),at(c,hi),bed);if(!ground)tri(at(a,lo),at(c,lo),at(b,lo),deck);}
  }
- const g=new THREE.Group();g.add(new THREE.Mesh(buf(p,col),mat));const o=placeModel(g,X,Y,0);o.userData.rail=true;scene.add(o);rails=o;
+ return {geo:buf(p,col),x:X,y:Y};
+}
+function addRails(scene){
+ const r=railMesh();if(!r)return;
+ const g=new THREE.Group();g.add(new THREE.Mesh(r.geo,mat));const o=placeModel(g,r.x,r.y,0);o.userData.rail=true;scene.add(o);rails=o;
 }
 let rails=null;
 // Share of a traced footprint that a measured landmark already stands on.
@@ -127,6 +137,11 @@ function cover(ring){
   if(all&&hit/all>best){best=hit/all;id=k;}
  }
  return {share:best,id};
+}
+// Is this spot inside a measured landmark?
+function solid(x,y){
+ for(const c of covers.values())if(c.rows[Math.floor(y/cell)-c.j0]?.[Math.floor(x/cell)-c.i0]==='1')return true;
+ return false;
 }
 function within(x,y,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [a,b]=r[i],[u,v]=r[j];if((b>y)!==(v>y)&&x<(u-a)*(y-b)/(v-b)+a)c=!c;}return c;}
 // The everyday place that stands on a traced footprint, if one was modelled.
@@ -146,7 +161,14 @@ varying vec3 vLook;
 varying vec4 vSurf;
 varying vec3 vP;
 varying float vDist;
+#ifdef STREET
+attribute vec3 wall;
+varying vec3 vWall;
+#endif
 void main(){
+ #ifdef STREET
+ vWall=wall;
+ #endif
  vec4 p=vec4(position,1.);
  vec3 localN=normal;
  #ifdef USE_INSTANCING
@@ -169,12 +191,20 @@ varying vec3 vLook;
 varying vec4 vSurf;
 varying vec3 vP;
 varying float vDist;
+#ifdef STREET
+uniform float uFog;
+varying vec3 vWall; // window column, storey and building number, so no window is cut by a corner
+#endif
 float dice(vec2 p){
  vec3 q=fract(p.xyx*vec3(.1257,.1031,.1791));
  q+=dot(q,q.yzx+33.33);
  return fract((q.x+q.y)*q.z);
 }
+#ifdef STREET
+float soft(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dice(i),dice(i+vec2(1.,0.)),f.x),mix(dice(i+vec2(0.,1.)),dice(i+vec2(1.,1.)),f.x),f.y);}
+#endif
 void main(){
+ float bare=1.;
  vec3 n=normalize(vN),eye=normalize(vLook);
  if(dot(n,eye)<-.3)n=-n;
  float late=1.-step(.5,abs(uTime-1.));
@@ -193,9 +223,14 @@ void main(){
   float curtain=k<1.5?0.:k<2.5?1.:k<4.5?.42:k<5.5?.62:k<6.5?.5:1.;
   vec4 bay=k<1.5?vec4(3.25,.325,.166,.834):k<2.5?vec4(2.62,.473,.055,.945):k<4.5?vec4(6.3,.474,.36,.97):k<5.5?vec4(2.5,.30,-.2,1.2):k<6.5?vec4(4.5,.425,.13,.90):vec4(1.6,.47,-.2,1.2);
   vec2 uv=vec2(dot(vP.xy,vec2(-n.y,n.x))/bay.x,vP.z/3.52);
+  vec2 side=vec2(floor(dot(n.xy,vP.xy)*.061)),block=vec2(0.);
+  #ifdef STREET
+  if(vWall.z>0.){uv=vWall.xy;side=block=vec2(vWall.z,floor(vWall.z*.37));}
+  if(k>6.5)bay.zw=vec2(.09,.80); // a shop front has a low sill and a sign band above the glass
+  #endif
   vec2 cell=floor(uv);
-  float room=dice(cell+floor(dot(n.xy,vP.xy)*.061));
-  float occ=dice(floor(cell*vec2(.32,.78)));
+  float room=dice(cell+side);
+  float occ=dice(floor(cell*vec2(.32,.78))+block);
   float story=fract(uv.y);
   vec2 tile=vec2(abs(fract(uv.x)-.5),abs(story-(bay.z+bay.w)*.5));
   vec2 inset=vec2(bay.y,(bay.w-bay.z)*.5);
@@ -217,19 +252,50 @@ void main(){
   if(k>3.5&&k<4.5){glass*=1.-.42*smoothstep(.70,.97,story);c=mix(c,c*vec3(.86,.94,.97)+.035,step(.10,story)*step(story,.33)*.8);}
   if(k>4.5&&k<5.5)glass=mix(glass,c*.62,step(story,.24)*(1.-night*.5));
   if(k>5.5&&k<6.5)glass*=.74+.26*smoothstep(.95,.55,story);
+  #ifdef STREET
+  // Up close a window has a frame, a centre bar and a sill.
+  float close=1.-smoothstep(25.,90.,vDist);
+  if(close>0.){
+   // Look through the glass: a simple room behind every window, worked out from the angle you see it at.
+   vec2 T=vec2(-n.y,n.x);float along=dot(vP.xy,T),way=dFdx(uv.x)*dFdx(along)+dFdy(uv.x)*dFdy(along)<0.?-1.:1.;
+   vec3 ray=vec3(-dot(eye.xy,T)*way/bay.x,-eye.z/3.5,max(dot(eye,n),.03)/(k>6.5?6.5:4.2)),at=vec3(fract(uv.x),story,0.);
+   vec3 reach=vec3((ray.x>0.?1.-at.x:at.x)/max(abs(ray.x),1e-4),(ray.y>0.?1.-at.y:at.y)/max(abs(ray.y),1e-4),1./ray.z);
+   float hit=min(reach.x,min(reach.y,reach.z));vec3 spot=at+ray*hit,tone=mix(vec3(.66,.58,.50),vec3(.50,.60,.63),occ);
+   vec3 inside=reach.z<=hit?tone*mix(1.,.55,step(spot.y,.30+.2*room)*step(.15,fract(spot.x*2.+room))):reach.y<=hit?(ray.y>0.?vec3(.88,.86,.80):vec3(.44,.34,.26)):tone*.84;
+   inside*=mix(mix(.86,.42,spot.z),mix(.05,1.05,lit),max(night,late*.5*lit))*mix(vec3(1.),lamps*1.25,max(night,late*.5)*lit);
+   if(k<1.5&&story>.834-.45*step(.5,occ)*occ)inside=mix(inside,vec3(.80,.78,.72)*irradiance*mix(1.,.4+.9*lit,night),.86); // blinds
+   glass=mix(glass,mix(inside,glass,clamp(.40+.55*angle+.14*room,0.,.95)),close*.9);
+  }
+  if(k<1.5||k>5.5&&k<6.5)glass=mix(glass,vec3(.86,.86,.82)*irradiance,close*.8*(1.-smoothstep(.006,.012+aa.x,abs(fract(uv.x)-.5))));
+  float rim=max(tile.x-inset.x,tile.y-inset.y);
+  c*=1.+close*.16*(1.-smoothstep(.02,.035,rim))*step(0.,rim);
+  if(k>6.5&&story>.80&&uv.y<1.){vec3 sign_=.46+.20*cos(6.283*(dice(block+vec2(3.,11.))+vec3(0.,.33,.67)));c=sign_*mix(irradiance,vec3(.95),max(night,late*.4));}
+  bare=1.-pane;
+  #endif
   float farFade=smoothstep(.62,1.58,max(aa.x,aa.y)*2.55*uPixel);
   c=mix(c,glass,mix(pane,min(1.,2.*bay.y)*min(1.,bay.w-bay.z)*.94,farFade));
  }
  if(lamp)c=mix(vSurf.rgb*1.04,min(vec3(1.),vSurf.rgb*1.25+.03),max(late*.55,night));
  if(!lamp)c*=.79+.21*smoothstep(0.,10.,vP.z);
  vec3 haze=mix(mix(vec3(.76,.86,.88),vec3(.93,.73,.62),late),vec3(.078,.133,.205),night);
+ #ifdef STREET
+ vec2 q=vec2(dot(vP.xy,vec2(-n.y,n.x))+n.z*vP.x,vP.z+n.z*vP.y);
+ c*=1.+bare*((soft(q*31.)-.5)*.09*(1.-smoothstep(3.,22.,vDist))+(soft(q*vec2(1.7,.5))-.5)*.10*(1.-smoothstep(30.,160.,vDist)));
+ c=mix(c,haze,.95*(1.-exp(-pow(vDist/uFog,1.4))));
+ #else
  float mist=smoothstep(240.,2500.,vDist);
  c=mix(c,haze,mist*(.32-.14*night));
+ #endif
  gl_FragColor=vec4(clamp(c,0.,1.),1.);
 }`;
 function init(){
  uni.uEye.value=new THREE.Vector3();uni.uAim.value=new THREE.Vector2();
  mat=new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:uni,side:THREE.DoubleSide});
+}
+// Street view draws the same buildings from eye level, with its own light and camera.
+function streetMaterial(){
+ const uniforms={uTime:{value:0},uEye:{value:new THREE.Vector3()},uAim:{value:new THREE.Vector2()},uPixel:{value:1},uFog:{value:1500}};
+ return new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms,defines:{STREET:1},side:THREE.DoubleSide});
 }
 function color(s){
  const n=parseInt(s.slice(3),16);
@@ -276,7 +342,7 @@ function props(scene,points){
  let count=0;
  for(const p of points){
   if(!/^landmark-/.test(p.category)||!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;
-  const name=String(p.name).toLowerCase();
+  const name=String(p.sourceName||p.name).toLowerCase();
   const key=name.includes('lifeguard')?'$lifeguard'+count%3:name.includes('container crane')?'$crane0':name.includes('lighthouse')?'$lighthouse0':'';
   if(key){const ob=placeModel(model(key),p.x,p.y,Math.sin(p.x+p.y)*.25);ob.userData.prop=true;scene.add(ob);count++;}
  }
@@ -429,9 +495,9 @@ const SHOPZOOM=13.1;
 async function nightFallback(z,x,y){
  const width=8192>>z;
  if(x*width-16384>=-1792&&(x+1)*width-16384<=2560&&16384-y*width<=2048&&16384-(y+1)*width>=-2048)return null;
- const r=await fetch(OPEN+'/tiles/night/'+z+'/'+z+','+y+','+x+'.webp');
- if(!r.ok)return null;
- const bm=await createImageBitmap(await r.blob()),c=document.createElement('canvas');
+ const bytes=await LXSource.tile('night',z,x,y);
+ if(!bytes)return null;
+ const bm=await createImageBitmap(new Blob([bytes])),c=document.createElement('canvas');
  c.width=bm.width;c.height=bm.height;const g=c.getContext('2d');g.drawImage(bm,0,0);bm.close();
  const p=g.getImageData(0,0,c.width,c.height),a=p.data;
  for(let i=0;i<a.length;i+=4){
@@ -448,6 +514,39 @@ function sea(){
  seaPng||=new Promise(done=>{const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d');g.fillStyle='#115674';g.fillRect(0,0,8,8);c.toBlob(b=>done(b.arrayBuffer()));});
  return seaPng.then(b=>b.slice(0));
 }
+// Repaints one map tile in natural colours. Street view runs this in a worker, so it must not use anything outside itself.
+function naturalize(a,w,h,tx,ty,rough=1){
+ let seed=64123+tx+ty,any=false;
+ // Highways and beaches are nearly the same yellow, and single pixels cross over. Mark the clear ones first,
+ // then let the neighbours decide for the rest and for the blurred edges.
+ const mark=new Int8Array(w*h),wide=new Int32Array(1024),near=Math.max(1,Math.round(w/512)),far=near*2;
+ for(let i=0,p=0;i<mark.length;i++,p+=4)if(a[p]>232&&a[p+1]>190&&a[p+2]<165){const v=a[p]*3+a[p+2];mark[i]=v<866?1:v>=880?-1:0;any=true;wide[Math.floor(Math.floor(i/w)/h*32)*32+Math.floor(i%w/w*32)]+=mark[i];}
+ const lean=(i,j)=>{let n=0,all=0;for(const s of [near,far])for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){const x=i+u*s,y=j+v*s;if(x>=0&&y>=0&&x<w&&y<h&&mark[y*w+x]){n+=mark[y*w+x];all++}}
+  if(all<3)return 0;
+  const cx=Math.floor(i/w*32),cy=Math.floor(j/h*32);let sum=0;for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++)if(cx+u>=0&&cy+v>=0&&cx+u<32&&cy+v<32)sum+=wide[(cy+v)*32+cx+u];
+  return (sum||n)>0?1:-1;
+ };
+ for(let j=0,p=0;j<h;j++)for(let i=0;i<w;i++,p+=4){
+  const r=a[p],g=a[p+1],b=a[p+2];if(!a[p+3])continue;
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  const grain=((seed>>>24)/255-.5)*rough;
+  let R,G,B,side,d=grain*5;
+  if(r<135&&b>=g-10&&b>r+35){
+   const v=Math.max(0,Math.min(1,(g-87)/140));
+   d+=grain*4+Math.sin((i+tx*w)*.09+(j+ty*h)*1.4+4*Math.sin((i+tx*w)*.017))*2*rough;
+   R=16+48*v;G=84+105*v;B=115+60*v;
+  }else if(any&&r>232&&b<236&&r>=g&&(side=lean(i,j))){
+   if(side>0){R=105;G=112;B=113;}else{R=223;G=203;B=154;d+=grain*10;}
+  }else if(g-r>31&&g-b>16){R=107;G=146;B=91;d+=grain*24;}
+  else if(r>242&&g>242&&b>237){R=102;G=111;B=114;}
+  else if(r>239&&g>195&&b<176){if(r*3+b>=872&&g<228){R=223;G=203;B=154;d+=grain*10;}else{R=107;G=113;B=112;}}
+  else if(r>238&&g>221&&b<228){R=181;G=186;B=147;d+=grain*13;}
+  else if(b-r>13&&g<r&&b>196){R=160;G=159;B=150;}
+  else if(b>r&&g<r){R=193;G=190;B=171;d+=grain*13;}
+  else{R=r*.77;G=g*.78;B=b*.76;}
+  a[p]=R+d;a[p+1]=G+d;a[p+2]=B+d;
+ }
+}
 async function surface(raw,tx,ty){
  if(!window.createImageBitmap)return raw;
  let img;
@@ -456,25 +555,7 @@ async function surface(raw,tx,ty){
   const c=document.createElement('canvas');const w=c.width=img.width,h=c.height=img.height;
   const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
   const pix=ctx.getImageData(0,0,w,h),a=pix.data;
-  let seed=64123+tx+ty;
-  for(let j=0,p=0;j<h;j++)for(let i=0;i<w;i++,p+=4){
-   const r=a[p],g=a[p+1],b=a[p+2];if(!a[p+3])continue;
-   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-   const grain=(seed>>>24)/255-.5;
-   let R,G,B,d=grain*5;
-   if(r<135&&b>=g-10&&b>r+35){
-    const v=Math.max(0,Math.min(1,(g-87)/140));
-    d+=grain*4+Math.sin((i+tx*w)*.09+(j+ty*h)*1.4+4*Math.sin((i+tx*w)*.017))*2;
-    R=16+48*v;G=84+105*v;B=115+60*v;
-   }else if(g-r>31&&g-b>16){R=107;G=146;B=91;d+=grain*24;}
-   else if(r>242&&g>242&&b>237){R=102;G=111;B=114;}
-   else if(r>239&&g>195&&b<176){if(g<228&&b<145){R=223;G=203;B=154;d+=grain*10;}else{R=107;G=113;B=112;}}
-   else if(r>238&&g>221&&b<228){R=181;G=186;B=147;d+=grain*13;}
-   else if(b-r>13&&g<r&&b>196){R=160;G=159;B=150;}
-   else if(b>r&&g<r){R=193;G=190;B=171;d+=grain*13;}
-   else{R=r*.77;G=g*.78;B=b*.76;}
-   a[p]=R+d;a[p+1]=G+d;a[p+2]=B+d;
-  }
+  naturalize(a,w,h,tx,ty);
   ctx.putImageData(pix,0,0);
   const out=await new Promise(ok=>c.toBlob(ok,'image/png'));
   return out?await out.arrayBuffer():raw;
@@ -501,8 +582,7 @@ function updateUI(){
  const types=wrap.querySelector('#lx-types');if(types)types.setAttribute('aria-pressed',String(state.mode==='types'));
  const street=document.getElementById('street-mode');
  if(street){
-  const stop=window.LXWalk?.fromMap(state.view);
-  street.title=stop?'Walk this area':'Explore modeled streets and bridges';
+  street.title='Walk anywhere in Leonida';
  }
  const menu=wrap.querySelector('#lx-views');if(menu)menu.value=state.view;
 }
@@ -593,8 +673,7 @@ function canvasMap(wrap,start,helpers){
   while(busy<7&&waiting.length){
    const {x,y,z,key,natural}=waiting.shift();if(tiles.has(key))continue;
    busy++;tiles.set(key,null);
-   const url=OPEN+'/tiles/day/'+z+'/'+z+','+y+','+x+'.webp';
-   fetch(url).then(r=>{if(natural&&r.status===404)return sea();if(!r.ok)throw Error('tile');return r.arrayBuffer().then(d=>natural?surface(d,x,y):d);}).catch(()=>natural?nightFallback(z,x,y):null).then(d=>{if(!d)throw Error('tile');return createImageBitmap(new Blob([d]));})
+   LXSource.tile('day',z,x,y).then(d=>{if(!d){if(natural)return sea();throw Error('tile')}return natural?surface(d,x,y):d;}).catch(()=>natural?nightFallback(z,x,y):null).then(d=>{if(!d)throw Error('tile');return createImageBitmap(new Blob([d]));})
    .then(img=>{
     tiles.set(key,img);
     if(tiles.size>215){for(const [k,v] of tiles){if(!v)continue;v.close?.();tiles.delete(k);break;}}
@@ -881,5 +960,5 @@ function streets(){
   skyline:BLD.filter(([id])=>id.startsWith('L')&&home(id)).map(([id,name,x,y,h,r])=>[id,x,y,0,0,'landmark','sky',r,h])
    .concat(shops.map(s=>[s.key,s.x,s.y,0,0,'shop','shops',s.radius,s.h]))};
 }
-return {streets,morePlans,sea,nightFallback,decode,measured,cover,shopAt,within,lots,lotKeys,addRails,plant,shadeSoon:refresh,shops:()=>shops,places:()=>header?.places||[],reserved,addDistricts,coast,canvasMap,load,init,model,props,refresh,controls,apply,buildChunk,foliage,frame,surface,state,preset,getView,jump,mode3D,requested:Object.hasOwn(preset,requested)?requested:''};
+return {streets,streetMaterial,railMesh,solid,naturalize,color,marks:()=>marks,morePlans,sea,nightFallback,decode,measured,cover,shopAt,within,lots,lotKeys,addRails,plant,shadeSoon:refresh,shops:()=>shops,places:()=>header?.places||[],kept:()=>(header?.places||[]).filter(overhead),reserved,addDistricts,coast,canvasMap,load,init,model,props,refresh,controls,apply,buildChunk,foliage,frame,surface,state,preset,getView,jump,mode3D,requested:Object.hasOwn(preset,requested)?requested:''};
 };

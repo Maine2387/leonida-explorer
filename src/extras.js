@@ -82,7 +82,7 @@ function photosFor(p){
   for(const n of near){if(n.g)add({url:GT_PHOTO(n.g.id),label:'Nearby: '+n.g.name+' · '+n.dd+' m',src:'GTADB'});else add({url:n.o.url,label:'Nearby: '+n.o.name+' · '+n.dd+' m',src:'Open GTA 6 Map'});}
   return out;
 }
-function credit(src){return src==='GTADB'?'Photo via GTADB (map.gtadb.org, CC BY 4.0). Game imagery © Rockstar Games.':'Photo via Open GTA 6 Map (CC BY 4.0). Game imagery © Rockstar Games.';}
+function credit(src){return src==='GTA6Help'?'Photo via GTA6Help. Game imagery © Rockstar Games.':src==='GTADB'?'Photo via GTADB (map.gtadb.org, CC BY 4.0). Game imagery © Rockstar Games.':'Photo via Open GTA 6 Map (CC BY 4.0). Game imagery © Rockstar Games.';}
 function lightbox(url,caption){
   const box=el('div');box.id='lx-lightbox';const img=el('img');img.src=url;img.alt=caption;const p=el('p',null,caption);const b=el('button',null,'Close');b.type='button';
   const close=()=>{box.remove();removeEventListener('keydown',esc,true);};const esc=e=>{if(e.key==='Escape'){e.stopPropagation();close();}};
@@ -100,9 +100,11 @@ function addPhotos(){
   const p=selected,d=$('detail');if(!p||d.classList.contains('hidden')||d.dataset.lx3d)return;
   const anchor=d.querySelector('.films.matched')||d.querySelector('.detail-area');if(!anchor)return;
   d.querySelectorAll('.shots,.shots-note').forEach(n=>n.remove());
-  const slot=el('div','shots-note','Looking for in-game photos…');anchor.after(slot);
-  loadPhotos().then(()=>{if(selected!==p)return;slot.remove();d.querySelectorAll('.shots').forEach(n=>n.remove());
-    const list=photosFor(p);if(!list.length)return;const strip=shotStrip(list);anchor.after(strip);});
+  // The pin's own photo is one small file, so show it before the larger photo lists arrive.
+  const own=p.photo?[{url:p.photo,label:'In-game view of '+p.name,src:'GTA6Help',exact:true}]:[];
+  const slot=own.length?shotStrip(own):el('div','shots-note','Looking for in-game photos…');anchor.after(slot);
+  loadPhotos().then(()=>{if(selected!==p)return;const more=photosFor(p);if(own.length&&!more.length)return;slot.remove();d.querySelectorAll('.shots').forEach(n=>n.remove());
+    const list=(more.some(s=>s.exact)?more:[...own,...more]).slice(0,4);if(!list.length)return;const strip=shotStrip(list);anchor.after(strip);});
 }
 const _renderDetail=renderDetail;
 renderDetail=function(){delete $('detail').dataset.lx3d;_renderDetail();addPhotos();keepPinVisible();};
@@ -144,7 +146,7 @@ function libs(){
       if(m[1]==='coastal')return{data:(await City.coast())?.slice(0)||emptyTile()};
       const z=+m[2]-9,n=4*2**z,x=+m[3]-X0*n,y=+m[4]-Y0*n;
       if(z<0||z>5||x<0||y<0||x>=n||y>=n)return{data:m[1]==='coast'?await City.sea():emptyTile()};
-      try{const r=await fetch(`${OPEN}/tiles/${m[1]==="coast"?"day":m[1]}/${z}/${z},${y},${x}.webp`);if(r.status===404&&m[1]==='coast')return{data:await City.sea()};if(!r.ok)throw Error('tile');const bytes=await r.arrayBuffer();return{data:m[1]==='coast'?await City.surface(bytes,x,y):bytes};}catch(e){return{data:m[1]==='coast'?(await City.nightFallback(z,x,y).catch(()=>null))||emptyTile():emptyTile()};}
+      try{const bytes=await LXSource.tile(m[1]==='coast'?'day':m[1],z,x,y);if(!bytes)return{data:m[1]==='coast'?await City.sea():emptyTile()};return{data:m[1]==='coast'?await City.surface(bytes,x,y):bytes};}catch(e){return{data:m[1]==='coast'?(await City.nightFallback(z,x,y).catch(()=>null))||emptyTile():emptyTile()};}
     });
   });
   return LX.ready;
@@ -246,8 +248,8 @@ function skyline(x,y){let s=0;for(const [,b] of TALL)s+=b[4]*Math.exp(-((x-b[2])
 const CHUNK=1024,TPX=256,SPAN=6;
 function dayTile(tx,ty){
   const k=tx+','+ty;if(BK.tiles.has(k))return BK.tiles.get(k);
-  const pr=(tx<0||ty<0||tx>127||ty>127)?Promise.resolve(null):fetch(`${OPEN}/tiles/day/5/5,${ty},${tx}.webp`).then(r=>r.ok?r.blob():null)
-    .then(b=>b?createImageBitmap(b,{resizeWidth:TPX,resizeHeight:TPX,resizeQuality:'medium'}):null).catch(()=>null);
+  const pr=(tx<0||ty<0||tx>127||ty>127)?Promise.resolve(null):LXSource.tile('day',5,tx,ty)
+    .then(b=>b?createImageBitmap(new Blob([b]),{resizeWidth:TPX,resizeHeight:TPX,resizeQuality:'medium'}):null).catch(()=>null);
   BK.tiles.set(k,pr);if(BK.tiles.size>220){const first=BK.tiles.keys().next().value;BK.tiles.delete(first);}return pr;
 }
 let tcv=null,tctx=null;
@@ -281,41 +283,81 @@ function dp(pts,eps){
   return pts.filter((_,i)=>keep[i]);
 }
 function pinGrid(){
-  if(BK.grid)return BK.grid;const g=new Map();
+  if(BK.grid&&BK.grid.of===points)return BK.grid;const g=new Map();
   for(const p of points){if(!Number.isFinite(p.x))continue;const k=Math.floor(p.x/50)+','+Math.floor(p.y/50);(g.get(k)||g.set(k,[]).get(k)).push(p);}
-  return BK.grid=g;
+  g.of=points;return BK.grid=g;
 }
 let lastH=0;
-function addBuilding(ring){
+function measure(ring){
   let cx=0,cy=0,x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const [a,b] of ring){cx+=a;cy+=b;x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,a);y1=Math.max(y1,b);}
-  cx/=ring.length;cy/=ring.length;if(City.reserved(cx,cy))return;const A=ringArea(ring),compact=4*Math.PI*A/ringLen(ring)**2,F=skyline(cx,cy);
+  return {cx:cx/ring.length,cy:cy/ring.length,A:ringArea(ring),bb:[x0,y0,x1,y1]};
+}
+function heightOf(ring,{cx,cy,A},last){
+  const compact=4*Math.PI*A/ringLen(ring)**2,F=skyline(cx,cy);
   let h=4+Math.min(A,2500)/2500*10*(0.7+0.6*hrnd(cx,cy,1));
-  if(ring.half&&lastH)h=lastH; // the other half of a building with a courtyard
+  if(ring.half&&last)h=last; // the other half of a building with a courtyard
   else if(F>0.12&&A>150&&A<2600&&compact>0.3)h=hrnd(cx,cy,3)<F*0.45?Math.max(h,(25+F*110)*(0.5+0.5*hrnd(cx,cy,2))):Math.max(h,10+F*35*hrnd(cx,cy,2));
-  h+=hrnd(cx,cy,5)*.5; // roofs of touching blocks never sit at exactly the same height, so they cannot flicker
-  let ti=-1,model=false;
+  // A building that copies a real one takes that one's height. If a tower stands on it, this part is only the base.
+  if(ring.podium)h=Math.min(h,9+5*hrnd(cx,cy,1));else if(ring.real)h=ring.real;
+  return h+hrnd(cx,cy,5)*.5; // roofs of touching blocks never sit at exactly the same height, so they cannot flicker
+}
+// What a building is, from the pins on it.
+function describe(b,[x0,y0,x1,y1]){
+  const {ring,A,h}=b,pins=[],G=pinGrid();
+  for(let gx=Math.floor((x0-6)/50);gx<=Math.floor((x1+6)/50);gx++)for(let gy=Math.floor((y0-6)/50);gy<=Math.floor((y1+6)/50);gy++)
+    for(const p of G.get(gx+','+gy)||[])if(p.x>=x0-6&&p.x<=x1+6&&p.y>=y0-6&&p.y<=y1+6&&ringDist(p.x,p.y,ring)<=6)pins.push(p);
+  let kind=null,why=null;for(const p of pins){const k=kindOfPin(p);if(k&&(!kind||KIND[k].rank<KIND[kind].rank)){kind=k;why=p;}}
+  const named=pins.find(p=>/^landmark-(named|real)$/.test(p.category)&&!p.unnamed&&!/\b(tennis|basketball|volleyball|pickleball|helipad|parking lot|playground|fountain|sculpture|statue|billboard|mural)\b/i.test(p.name)); // a court on the roof does not name the building
+  b.pins=pins;b.why=why;b.guess=!kind;
+  if(!kind)kind=A>=1800&&h<=18?'warehouse':A<=350&&h<=14?'house':h>=25?'tower':'other';
+  b.kind=kind;b.name=named?named.name:why?String(why.name).replace(/\s+(poolside|rooftop|outdoor|indoor|lobby|lounge|main|champagne|pool)?\s*(pool\s)?(bar|restaurant)$/i,''):'';
+  return b;
+}
+// The same buildings for street view: the outlines on the map only, without the older illustrations.
+const STREET=new Map(),KNOWN=BLD.filter(b=>b[6]==='b');
+function streetBlocks(key){
+  if(STREET.has(key))return STREET.get(key);
+  const out=[],placed=new Set();let last=0;
+  for(let ring of City.lots(key)){
+    const m=measure(ring),{cx,cy,A}=m;if(City.reserved(cx,cy))continue; // the Marbelle and Pizza Pete have their own models
+    let h=heightOf(ring,m,last),real=!!ring.real,shop=null;
+    const over=City.cover(ring);if(ring.tower&&over.share>.12)continue;
+    last=h;const model=over.share>=.45;if(!model&&over.share>.12)h=Math.min(h,12);
+    const on=!model&&!ring.tower&&City.shopAt(cx,cy,ring,A);
+    if(on){
+      if(on.ratio<1.7&&placed.has(on.shop.i)&&City.within(cx,cy,on.shop.ring))continue;
+      if(on.ratio<1.7){shop=on.shop;placed.add(shop.i);ring=shop.ring;h=shop.kind==='front'?Math.max(h,shop.h+.8):shop.h;}
+      else if(on.shop.kind!=='front')h=Math.min(h,on.shop.h-.7);
+    }
+    const said=!model&&!shop&&!ring.podium&&!real&&KNOWN.find(b=>!City.measured(b[0])&&inRing(b[2],b[3],ring));if(said)h=said[4];
+    out.push(describe({key,ring,h,cx,cy,A,bb:m.bb,model:model?over.id:'',shop,real:real&&!shop&&!model&&!ring.podium,said:!!said},m.bb));
+  }
+  if(hasDataset)STREET.set(key,out);
+  return out;
+}
+function addBuilding(ring){
+  const m=measure(ring),{cx,cy,A}=m;if(City.reserved(cx,cy))return;
+  let h=heightOf(ring,m,lastH),ti=-1,model=false;
+  if(ring.tower&&City.cover(ring).share>.12)return; // a measured model already stands here
   lastH=h;
   // Measured landmarks bring their own podiums, so a traced block under one would only poke through it.
   const real=City.cover(ring);if(real.share>=.45){model=true;ti=BLD.findIndex(b=>b[0]===real.id);h=BLD[ti]?.[4]||h;}else if(real.share>.12)h=Math.min(h,12);
-  let shop=null;const on=!model&&City.shopAt(cx,cy,ring,A);
+  let shop=null;const on=!model&&!ring.tower&&City.shopAt(cx,cy,ring,A);
   if(on){
    if(on.ratio<1.7&&on.shop.blocks.length&&City.within(cx,cy,on.shop.ring))return; // a loose piece of a shop that is already standing
    if(on.ratio<1.7){shop=on.shop;ring=shop.ring;h=shop.kind==='front'?Math.max(h,shop.h+.8):shop.h;}
    else if(on.shop.kind!=='front')h=Math.min(h,on.shop.h-.7);
   }
-  if(!model&&!shop)for(const [i,t] of tieCands()){const g=MD.groups.get(i),thr=g?Math.max(20,.6*(MD.rad.get(i)||20)):20;if(ringDist(t[2],t[3],ring)>=thr)continue;
+  if(!model&&!shop&&!ring.podium)for(const [i,t] of tieCands()){const g=MD.groups.get(i),thr=g?Math.max(20,.6*(MD.rad.get(i)||20)):20;if(ringDist(t[2],t[3],ring)>=thr)continue;
+    // A neighbour is not this building: its real height would not fit. An illustration stays only if it fills the real outline.
+    const same=!ring.real||Math.abs(ring.real-t[4])<.5*t[4];if(ring.real&&(ringDist(t[2],t[3],ring)>0||!same&&!ring.tower))continue;
+    const fill=g&&A/(2*(MD.rad.get(i)||20)**2);
+    if(g&&ring.real&&(ring.tower||fill<.6||fill>1.7)){BK.tied.add(i);MD.groups.delete(i);const m=BK.meshes.get(i);if(m)m.visible=false;g.visible=false;if(same){ti=i;h=t[4];}break;} // its shape on the map beats the old illustration
     if(g&&A>3*(1.4*MD.rad.get(i))**2){if(!BK.tied.has(i)&&ringDist(t[2],t[3],ring)<=0){BK.tied.add(i);ti=i;MD.groups.delete(i);const m=BK.meshes.get(i);if(m)m.visible=false;break;}continue;} // a shopfront inside a much larger block: keep the block
     if(g){model=true;if(!BK.tied.has(i)){BK.tied.add(i);g.rotation.z=-ringAngle(ring);ti=i;h=t[4];}break;} // the model replaces this traced block
     if(!BK.tied.has(i)){ti=i;h=t[4];BK.tied.add(i);const m=BK.meshes.get(i);if(m)m.visible=false;break;}}
-  const b={i:BK.list.length,ring,h,ti,cx,cy,A,bb:[x0,y0,x1,y1],model,shop};if(shop)shop.blocks.push(b);
-  const pins=[],G=pinGrid();
-  for(let gx=Math.floor((x0-6)/50);gx<=Math.floor((x1+6)/50);gx++)for(let gy=Math.floor((y0-6)/50);gy<=Math.floor((y1+6)/50);gy++)
-    for(const p of G.get(gx+','+gy)||[])if(p.x>=x0-6&&p.x<=x1+6&&p.y>=y0-6&&p.y<=y1+6&&ringDist(p.x,p.y,ring)<=6)pins.push(p);
-  let kind=null,why=null;for(const p of pins){const k=kindOfPin(p);if(k&&(!kind||KIND[k].rank<KIND[kind].rank)){kind=k;why=p;}}
-  const named=pins.find(p=>/^landmark-(named|real)$/.test(p.category)&&!/^unnamed/i.test(p.name));
-  b.pins=pins;b.why=why;b.guess=!kind;
-  if(!kind)kind=A>=1800&&h<=18?'warehouse':A<=350&&h<=14?'house':h>=25?'tower':'other';
-  b.kind=kind;b.name=named?named.name:why?String(why.name).replace(/\s+(poolside|rooftop|outdoor|indoor|lobby|lounge|main|champagne|pool)?\s*(pool\s)?(bar|restaurant)$/i,''):'';
+  const b={i:BK.list.length,ring,h,ti,cx,cy,A,bb:m.bb,model,shop,real:!!ring.real&&ti<0&&!shop&&!model};if(shop)shop.blocks.push(b);
+  describe(b,m.bb);
   BK.list.push(b);
 }
 // Raise every building in the state, nearest first. The outlines ship with the app, so this needs no map tiles.
@@ -341,8 +383,8 @@ async function plantNear(gx,gy){
   for(let x=gx-r;x<=gx+r;x+=CHUNK/2)for(let y=gy-r;y<=gy+r;y+=CHUNK/2){const cx=Math.floor((x+16384)/CHUNK),cy=Math.floor((16384-y)/CHUNK),k=cx+','+cy;if(cx>=0&&cy>=0&&cx<32&&cy<32&&!planted.has(k)){planted.add(k);want.push([cx,cy,k]);}}
   await Promise.all(want.map(async([cx,cy,k])=>{
     try{
-      const res=await fetch(`${OPEN}/tiles/day/3/3,${cy},${cx}.webp`);if(res.status===404)return;if(!res.ok)throw Error('tile'); // open water has no tile
-      const im=await createImageBitmap(await res.blob(),{resizeWidth:CHUNK,resizeHeight:CHUNK}),c=document.createElement('canvas');c.width=c.height=CHUNK;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);im.close?.();
+      const bytes=await LXSource.tile('day',3,cx,cy);if(!bytes)return; // open water has no tile
+      const im=await createImageBitmap(new Blob([bytes]),{resizeWidth:CHUNK,resizeHeight:CHUNK}),c=document.createElement('canvas');c.width=c.height=CHUNK;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);im.close?.();
       City.plant(cx,cy,City.foliage(g.getImageData(0,0,CHUNK,CHUNK).data,CHUNK,cx,cy,hrnd,0));
     }catch{
       const canopy=(await localBlocks({cx,cy,k}))?.[1];
@@ -424,13 +466,14 @@ function showBlock(b){
   const dl=el('dl');const row=(k,v)=>{if(v)dl.append(el('dt',null,k),el('dd',null,v));};
   row('Type',b.guess?K.label+' · a guess from its size and height (no pins inside it yet)':K.label+' · from the pin “'+b.why.name+'” ('+(b.why.categoryName||b.why.category)+')');
   if(b.shop)row('Model',(b.shop.kind==='front'?'Shopfront on the traced block. ':'Outline from the map at 25 cm per pixel. ')+(b.shop.photo?'The chain’s look follows an in-game photo':'Generic look for this type of place; no photo matched yet'));
-  row('Height',b.ti>=0?'About '+Math.round(b.h)+' m (community reference; not independently validated)':'About '+Math.round(b.h)+' m (estimated)');
+  row('Height',b.ti>=0?'About '+Math.round(b.h)+' m (community reference; not independently validated)':b.real?'About '+Math.round(b.h)+' m, taken from the real building it copies':'About '+Math.round(b.h)+' m (estimated)');
+  if(b.real)row('Based on',b.pins.map(p=>p.realPlace).find(Boolean));
   row('Footprint','About '+Math.round(b.A).toLocaleString()+' m² (approximate map footprint)');row('Interior','Not surveyed. Nearby pins do not establish indoor placement or access.');
   d.append(dl);
   const real=b.pins.filter(p=>p.category!=='landmark-unnamed'&&chapterAllowed(p)&&(!$('hide-found').checked||!found.has(p.id)));
   if(real.length){d.append(el('div','lg-inside','Pins mapped within or near this footprint'));const wrapb=el('div','lg-pins');
     for(const p of real.slice(0,10)){const pb=el('button',null,p.name);pb.type='button';pb.onclick=()=>{selected=p;renderDetail();};wrapb.append(pb);}d.append(wrapb);}
-  d.append(el('div','meta','Shape traced from Open GTA 6 Map (CC BY 4.0). Heights are community references or procedural estimates; none independently surveyed.'));
+  d.append(el('div','meta','Shape traced from Open GTA 6 Map (CC BY 4.0). '+(b.real?'Height from Miami-Dade County’s 2015 laser scan of the real building, which usually lands within about 10% of heights measured in the game.':'Heights are community references or estimates; none independently surveyed.')));
   const acts=el('div','details-buttons');const go=el('button','primary','Show on 2D map');go.type='button';go.onclick=()=>{exit3D();map.setView([-(16384-b.cy)/32,(b.cx+16384)/32],Math.max(5,map.getZoom()));closeDetail();};acts.append(go);d.append(acts);
   d.classList.remove('hidden');d.scrollTop=0;
 }
@@ -500,7 +543,7 @@ function ringAngle(r){let best=0,a=0;for(let i=0,j=r.length-1;i<r.length;j=i++){
 function tieCands(){if(MD.tie)return MD.tie;const M=MD.data&&MD.data.models||{};return MD.tie=BLD.map((b,i)=>[i,b]).filter(([i,b])=>b[6]==='b'&&!City.measured(b[0])&&(b[4]>=40||M[b[0]]||MD.groups.has(i)));}
 function addProps(scene){
   const d=MD.data;if(!d||!d.props)return 0;let n=0;
-  for(const p of points){if(!/^landmark-/.test(p.category)||!Number.isFinite(p.x))continue;const nm=String(p.name||'').toLowerCase();
+  for(const p of points){if(!/^landmark-/.test(p.category)||!Number.isFinite(p.x))continue;const nm=String(p.sourceName||p.name||'').toLowerCase();
     for(const [sub,key] of d.propRules)if(nm.includes(sub)&&d.props[key]){scene.add(placeModel(buildModel(d.props[key],PROPCOLS[Math.floor(hrnd(p.x,p.y,5)*PROPCOLS.length)]),p.x,p.y,hrnd(p.x,p.y,6)*Math.PI*2));n++;break;}}
   return n;
 }
@@ -582,9 +625,9 @@ window.addEventListener('atlasdataready',()=>{
 btn.onclick=()=>LX.on?exit3D():start();
 if(City.requested)setTimeout(()=>start(City.requested),0);
 document.querySelector('.map-actions').prepend(btn);
-const streetButton=el('button',null,'Street');streetButton.id='street-mode';streetButton.type='button';streetButton.title='Walk NW 8th Street, the bridges and more';streetButton.onclick=()=>window.LXWalk?.open();btn.after(streetButton);window.LXBrowse.modes(btn,streetButton);
+const streetButton=el('button',null,'Street');streetButton.id='street-mode';streetButton.type='button';streetButton.title='Walk anywhere in Leonida';streetButton.onclick=()=>window.LXRoam?.open();btn.after(streetButton);window.LXBrowse.modes(btn,streetButton);
 try{const dlg=$('credits'),ps=dlg.querySelectorAll('p'),p=el('p');const ln=(t,h)=>{const x=el('a',null,t);x.href=h;x.target='_blank';x.rel='noopener';return x;};
   p.append(el('b',null,'Photos and 3D view: '),document.createTextNode('in-game photos from '),ln('GTADB.ORG','https://map.gtadb.org'),document.createTextNode(' and Open GTA 6 Map (both CC BY 4.0). The 3D palette, vegetation, roofs and lighting are illustrative. Game imagery belongs to Rockstar Games.'));
   (ps[1]||ps[0]).after(p);}catch(e){}
-LX.libs=libs;LX.start=start;LX.toLL=gameToLL;LX.toGame=llToGame;window.LX3D=LX;window.LXB=BK;window.LXM=MD;
+LX.libs=libs;LX.start=start;LX.blocks=streetBlocks;LX.pinGrid=pinGrid;LX.hash=hrnd;LX.toLL=gameToLL;LX.toGame=llToGame;window.LX3D=LX;window.LXB=BK;window.LXM=MD;
 })();

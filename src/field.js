@@ -15,7 +15,7 @@ window.LXField=(()=>{
  function fav(p,b){const current=favorites.has(p.id);b.textContent=current?'★ Saved':'☆ Save';b.setAttribute('aria-pressed',String(current));b.title=current?'Remove from favorites':'Save to favorites'}
  function dialog(label,k=''){
   const n=el('dialog','field-modal '+k),row=el('div','field-head'),t=el('div');n.setAttribute('aria-label',label);
-  t.append(el('div','eyebrow','Leonida Explorer   /   6.0'),el('h2','',label));const x=B('×',()=>n.close(),'field-close');x.setAttribute('aria-label','Close');
+  t.append(el('div','eyebrow','Leonida Explorer   /   7.0'),el('h2','',label));const x=B('×',()=>n.close(),'field-close');x.setAttribute('aria-label','Close');
   row.append(t,x);n.append(row);document.body.append(n);n.onclose=()=>n.remove();n.showModal();return n;
  }
  function decorate(p,d){
@@ -131,7 +131,7 @@ window.LXField=(()=>{
   hud.append(el('b','','Tracing roads…'),B('Cancel',end));area.append(hud);
   const fallback=()=>draw({a:pos(a),b:pos(b),line:[],total:Math.hypot(a.x-b.x,a.y-b.y)});
   try{
-   worker=new Worker('/planner.js?v=6.0.0');worker.onmessage=e=>draw(e.data);worker.onerror=fallback;
+   worker=new Worker('/planner.js?v=7.0.0');worker.onmessage=e=>draw(e.data);worker.onerror=fallback;
    worker.postMessage({a:pos(a),b:pos(b)});
   }catch{fallback()}
  }

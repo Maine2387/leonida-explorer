@@ -67,7 +67,7 @@ window.LXHub=(()=>{
    dialog=E('dialog','hub40');dialog.setAttribute('aria-label','Leonida Companion');
    const mark=E('img','h-logo');
    mark.src='/leonida-96.png';mark.alt='';mark.width=mark.height=36;
-   const logo=div('h-brand',mark,div('',b('LEONIDA'),kicker('COMPANION   /   6.0')));
+   const logo=div('h-brand',mark,div('',b('LEONIDA'),kicker('COMPANION   /   7.0')));
    nav=E('nav','h-nav');nav.setAttribute('aria-label','Companion navigation');meta=div('h-meta');
    const sidebar=div('h-rail',logo,nav,meta);
    sup=div('h-heading');main=E('section','h-body');feedback=E('div','h-feedback');feedback.hidden=true;feedback.setAttribute('role','status');
@@ -342,7 +342,7 @@ window.LXHub=(()=>{
   const list=panel(title('Local playthroughs'),note('Each slot keeps its own discoveries, garage, routes, story, room checks, codes and pairing. Your original v3.9 data stays in the first slot.'));
   for(const o of S.all()){
    const career=X.career(S.get(key,{},o.id)),found=S.get('leonida-explorer-found-v1',[],o.id);
-   list.append(div('h-car',div('',b(o.name),note(n(found.length||0)+' discoveries · '+career.missions.length+' missions · '+career.garage.length+' vehicles')),
+   list.append(div('h-car',div('',b(o.name),note(n(found.filter?.(id=>!String(id).includes('~')).length||0)+' discoveries · '+career.missions.length+' missions · '+career.garage.length+' vehicles')),
     o.id===S.id?pill('Active'):btn('Switch',()=>{try{S.start(o.id)}catch{msg('Unable to switch saves. Check browser storage.')}},'h-small')));
   }
   const name=input('Save name','New save name','text');name.maxLength=32;
@@ -438,7 +438,7 @@ window.LXHub=(()=>{
  const previous=renderDetail;renderDetail=function(){
   previous();const p=selected;if(!vis(p))return;
   const detail=$('detail');detail.querySelector('.h-flag')?.remove();
-  const flag=btn('Report a map issue',()=>{reportPin=p;open('report')},'h-text h-flag','flag');LXReview.badge(p,detail);const street=LXPlay.storefront(p);if(street&&!LXSlots.guard)detail.append(btn('View exterior',()=>LXWalk.open(street),'h-small'));detail.append(btn('Play from here',()=>LXPlay.start([p]),'h-btn h-small','play'),flag);
+  const flag=btn('Report a map issue',()=>{reportPin=p;open('report')},'h-text h-flag','flag');LXReview.badge(p,detail);const street=LXPlay.storefront(p);if(street&&!LXSlots.guard)detail.append(btn('View exterior',()=>LXWalk.open(street),'h-small'));if(Number.isFinite(p.x))detail.append(btn('Walk here',()=>LXRoam.open({pin:p}),'h-small'));detail.append(btn('Play from here',()=>LXPlay.start([p]),'h-btn h-small','play'),flag);
   LXBrowse.detail(detail);
  };
  $('hubLaunch').onclick=()=>open('home');

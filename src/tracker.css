@@ -142,6 +142,9 @@ dialog.ct{--edge:#29414f;--dim:#a2bac9;--mint:#79efcf;--panel:#122330;--pad:25px
 .ct-goal-tip{grid-column:2/-1;padding:2px 4px 4px;max-width:660px}
 .ct-goal-tip .ct-note{margin:3px 0}
 .ct-goal-tip .ct-note:first-child{color:#d3e4ee;font-size:13px}
+.ct-rob{margin:8px 0 4px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 18px}
+.ct-rob-row{display:flex;align-items:center;gap:10px;padding:5px 0;min-width:0}
+.ct-rob .ct-link{justify-self:start}
 .ct-goal-done .ct-place strong{color:#9fe9d3}
 .ct-goal-done .ct-goal-bar span{color:var(--mint)}
 .ct-goal-views{display:flex;gap:6px}

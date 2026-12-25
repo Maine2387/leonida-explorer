@@ -528,7 +528,8 @@ function controls(){
  follow=button('Follow on',()=>{const yes=follow.getAttribute('aria-pressed')!=='true';follow.setAttribute('aria-pressed',String(yes));follow.textContent=yes?'Follow on':'Follow off';tip.textContent=yes?'Hold forward to follow the road. Turn off Follow to steer freely.':'Use the pad or WASD to steer. Movement stays on this deck.'},'walk-follow');
  linkBtn=button('Copy link',copyLink,'walk-share');copyBox=make('input','walk-copy-url');copyBox.hidden=true;copyBox.readOnly=true;copyBox.setAttribute('aria-label','Link to this street view');
  const atlas=button('3D map',()=>{const key=mapView(view);close();overview(key)},'walk-overview');
- tools.append(follow,labels,atlas,linkBtn,copyBox);tip=make('div','walk-tip');
+ const free=button('Walk anywhere',()=>{const at=eye&&{x:eye.x,y:eye.y};close();LXRoam.open(at||undefined)},'walk-free');
+ tools.append(follow,labels,free,atlas,linkBtn,copyBox);tip=make('div','walk-tip');
  nav.append(routeGuide,step,guide,home);panel.append(nav,tip,make('div','walk-note','Fan illustration · Layouts and distances are approximate'));foot.append(pad,panel);
  viewport=make('canvas','walk-canvas');viewport.tabIndex=0;viewport.setAttribute('aria-label','Drag to look. Move with W A S D. Turn with left and right arrows. Tilt with I and K.');
  notice=make('div','walk-notice','Loading street geometry…');notice.setAttribute('role','status');
@@ -586,6 +587,6 @@ if(Object.hasOwn(V,initial)){
  if(hasDataset)focus();else window.addEventListener('atlasdataready',focus,{once:true});
  setTimeout(()=>open(initial),0);
 }
-return {open,overview,fromMap};
+return {open,overview,fromMap,list:()=>Object.entries(V).map(([k,v])=>[k,v[0]])};
 })();
 
