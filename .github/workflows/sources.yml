@@ -1,0 +1,16 @@
+# Once a week, checks that the outside pin list, map tiles and photos still work.
+# GitHub emails the owner when it fails.
+name: Outside sources
+on:
+  schedule:
+    - cron: '20 14 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/sources.py
